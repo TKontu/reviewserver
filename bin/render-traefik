@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Fill traefik/50-review.yml.template from .env (HUB_HOST, HUB_PORT) and write traefik/50-review.yml (gitignored).
+# Traefik's own {{ env "LAN_DOMAIN" }} placeholders are left for Traefik.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+set -a; . "$ROOT/.env"; set +a
+: "${HUB_HOST:?set HUB_HOST in .env}" "${HUB_PORT:?set HUB_PORT in .env}"
+sed -e "s|\${HUB_HOST}|$HUB_HOST|g" -e "s|\${HUB_PORT}|$HUB_PORT|g" "$ROOT/traefik/50-review.yml.template" >"$ROOT/traefik/50-review.yml"
+echo "wrote $ROOT/traefik/50-review.yml"

@@ -1,0 +1,9 @@
+# Site-specific values (domain, IPs, paths). Template: .env.example
+.env
+traefik/50-review.yml
+# Live registry, written by projects with bin/review. Not config.
+sites/*
+apps/*
+!sites/.gitkeep
+!apps/.gitkeep
+*.local.md

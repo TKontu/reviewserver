@@ -1,0 +1,78 @@
+# review-hub: one Caddy for every project's review pages. Runs as the compose.yaml stack, behind Traefik.
+#   <name>.review.<lan domain>  →  static:  $REVIEW_ROOT/sites/<name>  (a symlink to the project's folder)
+#                               →  app:     the upstream in $REVIEW_ROOT/apps/<name>  (generated into /srv/gen/apps.caddy)
+#   review.<lan domain>         →  index of everything registered (generated)
+# Plain HTTP: TLS ends at Traefik. LAN/WireGuard only (Traefik's lan-only middleware), no auth by design.
+{
+	admin localhost:2019
+	auto_https off
+	persist_config off
+}
+
+:80 {
+	map {host} {site} {
+		~^([a-z0-9-]+)\.review\. "${1}"
+		default "_index"
+	}
+
+	@health path /_health
+	handle @health {
+		respond "ok" 200
+	}
+
+	# Apps (dev servers, servers with an API) first. One handle per registered app.
+	import /srv/gen/apps.caddy
+
+	@docs {
+		vars {site} _index
+		path /docs /docs/
+	}
+	handle @docs {
+		root * /srv/gen
+		rewrite * /docs.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	@index vars {site} _index
+	handle @index {
+		root * /srv/gen
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	# Static sites. No per-site config: the hostname picks the folder.
+	handle {
+		@hidden path */.*
+		error @hidden 404
+
+		@glb path *.glb
+		header @glb Content-Type model/gltf-binary
+		# Reviewers always see the latest build (revalidated by ETag, so unchanged files are not re-sent).
+		header Cache-Control "no-cache"
+
+		# Compressed on the fly, not from stale .gz sidecars.
+		encode {
+			zstd
+			gzip
+			match {
+				header Content-Type text/*
+				header Content-Type application/javascript*
+				header Content-Type application/json*
+				header Content-Type application/wasm*
+				header Content-Type *xml*
+				header Content-Type model/*
+				header Content-Type application/octet-stream*
+			}
+		}
+
+		root * {$REVIEW_ROOT}/sites/{site}
+		file_server browse
+	}
+
+	handle_errors {
+		@down expression `{err.status_code} in [502, 503, 504]`
+		respond @down "{host}: registered as an app, but its server is not answering. Is it running and listening on 0.0.0.0 (not 127.0.0.1)?  All sites: https://{$REVIEW_DOMAIN}/" 502
+		respond "{err.status_code} on {host}{uri}. All sites: https://{$REVIEW_DOMAIN}/" {err.status_code}
+	}
+}

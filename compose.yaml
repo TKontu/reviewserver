@@ -1,0 +1,46 @@
+# Portainer stack "review-hub" on the Docker host that runs the devbox. Deployed once; projects never touch it.
+# Every site-specific value comes from the stack's environment variables (see .env.example).
+# Config and entrypoint are read from NFS (/work/reviewserver/hub, this repo's working copy),
+# so there is no image to build: edit there, then restart the stack.
+# The hub joins the devbox's network and reaches devbox servers by name, not by an IP that changes
+# when the devbox is recreated. Joining does not restart the devbox.
+name: review-hub
+
+services:
+  hub:
+    image: caddy:2-alpine
+    container_name: review-hub
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/work/reviewserver/hub/run.sh"]
+    environment:
+      REVIEW_ROOT: /work/reviewserver
+      REVIEW_DOMAIN: ${REVIEW_DOMAIN:?set REVIEW_DOMAIN}
+    ports:
+      - "${HUB_PORT:-8700}:80"   # Traefik → HUB_HOST:HUB_PORT
+    volumes:
+      - work:/work:ro            # same path as in the devbox, so absolute symlinks resolve
+    tmpfs:
+      - /srv/gen                 # generated apps.caddy, index.html, sites.json, docs.html
+    networks: [default, devbox]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/_health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  devbox:
+    external: true
+    name: ${DEVBOX_NETWORK:?set DEVBOX_NETWORK}
+
+volumes:
+  # The NFS export the devbox mounts as /work. Read-only here.
+  work:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=${NFS_ADDR:?set NFS_ADDR},ro,nfsvers=4,hard"
+      device: ":${NFS_EXPORT:?set NFS_EXPORT}"

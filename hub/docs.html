@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review hub: how to publish a project</title>
+<style>
+body{font:15px/1.55 system-ui,sans-serif;margin:2rem auto;max-width:52rem;padding:0 1rem;background:#14171a;color:#e6e6e6}
+a{color:#4fb3a9} h2{margin-top:2rem;border-bottom:1px solid #2c3338;padding-bottom:.2rem}
+pre,code{background:#1f2428;border-radius:6px;font:13px ui-monospace,monospace}
+pre{padding:.7rem 1rem;overflow-x:auto} code{padding:.1rem .3rem} pre code{padding:0}
+td,th{padding:.3rem .8rem .3rem 0;text-align:left;vertical-align:top} th{color:#9aa3ab;font-weight:600}
+.muted{color:#9aa3ab}
+</style></head><body>
+<h1>Review hub</h1>
+<p>Every project's review pages, each at its own hostname:
+<code>https://&lt;name&gt;.__DOMAIN__/</code>. LAN and WireGuard only, no login.
+<a href="/">All registered sites</a> · <a href="/sites.json">sites.json</a></p>
+
+<p><b>Don't create a proxy, port mapping, socat stack or Traefik route for a new project.</b> Register it below instead.</p>
+
+<h2>1. Pick a name</h2>
+<p>Use lowercase letters, digits and <code>-</code>, at most 40 characters: <code>mkb</code>, <code>iknos</code>,
+<code>mkb-pr12</code> (for a branch or worktree). Check <a href="/sites.json">sites.json</a> first, or run <code>review ls</code>.
+The CLI won't let you take a name that's already registered.</p>
+
+<h2>2a. Static files (HTML, three.js viewers, built sites)</h2>
+<pre><code>/work/reviewserver/bin/review link mkb /work/media_keyboard/review
+# → https://mkb.__DOMAIN__/</code></pre>
+<ul>
+<li>The folder must be under <code>/work</code>. It's served live: rebuild, then reload the page.</li>
+<li>The site sits at the root of its hostname, so build with base <code>/</code>. Absolute paths like <code>/assets/…</code> work.</li>
+<li>Files are compressed when sent and sent with <code>Cache-Control: no-cache</code>, so you don't need <code>.gz</code> copies.</li>
+<li>Without an <code>index.html</code> you get a file listing. Dotfiles return 404.</li>
+</ul>
+
+<h2>2b. A running server (dev server, page with an API)</h2>
+<pre><code>PORT=$(/work/reviewserver/bin/review port)        # a free port, 8800–8899
+my-server --host 0.0.0.0 --port $PORT              # on the devbox
+/work/reviewserver/bin/review app myproj $PORT
+# → https://myproj.__DOMAIN__/  (requests are forwarded to devbox:$PORT)</code></pre>
+<ul>
+<li>Listen on <code>0.0.0.0</code>, not <code>127.0.0.1</code>.</li>
+<li>Your server gets the whole hostname: <code>/api/…</code>, WebSockets and POST all work.</li>
+<li>Vite: run with <code>--host</code> and set <code>server.allowedHosts: ['.__DOMAIN__']</code> and <code>server.hmr.clientPort: 443</code>.</li>
+<li>If the server is down, only your hostname shows an error page (502). Other projects aren't affected.</li>
+</ul>
+
+<h2>3. Done</h2>
+<p>It goes live within about 3 seconds. Nothing needs a restart. Put the <code>review link …</code> or <code>review app …</code> line in your project's README.</p>
+
+<h2>CLI reference</h2>
+<table>
+<tr><th>Command</th><th>Effect</th></tr>
+<tr><td><code>review link NAME DIR</code></td><td>serve DIR as static files</td></tr>
+<tr><td><code>review app NAME PORT [HOST]</code></td><td>forward requests to HOST:PORT (HOST defaults to <code>devbox</code>)</td></tr>
+<tr><td><code>review rm NAME</code></td><td>unregister (only the entry; your files are left alone)</td></tr>
+<tr><td><code>review ls</code></td><td>list everything registered</td></tr>
+<tr><td><code>review url NAME</code></td><td>print the URL</td></tr>
+<tr><td><code>review port</code></td><td>print a free app port</td></tr>
+<tr><td><code>--force</code></td><td>replace a name that's already registered (only on purpose)</td></tr>
+</table>
+
+<h2>Read-only endpoints</h2>
+<table>
+<tr><th>URL</th><th>Returns</th></tr>
+<tr><td><a href="/">/</a></td><td>index of registered sites (HTML)</td></tr>
+<tr><td><a href="/sites.json">/sites.json</a></td><td><code>{"domain", "sites": [{"name", "type": "static"|"app", "target", "url", "ok"}]}</code></td></tr>
+<tr><td><a href="/docs">/docs</a></td><td>this page</td></tr>
+<tr><td><code>/_health</code></td><td><code>ok</code> (on any hostname)</td></tr>
+</table>
+<p class="muted">Registration happens through files in <code>/work/reviewserver/{sites,apps}</code>, written by the CLI, so there's no HTTP endpoint for it.
+Details: <code>/work/reviewserver/README.md</code>.</p>
+</body></html>

@@ -1,0 +1,26 @@
+# Template: bin/render-traefik > traefik/50-review.yml fills in HUB_HOST/HUB_PORT from .env; copy the result into Traefik's dynamic/ directory. The file provider picks it up live.
+# Every review site, now and later, goes through this one router: there is never a per-project route.
+#   review.<LAN_DOMAIN>          index
+#   <name>.review.<LAN_DOMAIN>   one project
+# DNS: no change. The existing `*.lan` record also answers `x.review.lan`, because no `review.lan` node exists.
+# TLS: the entrypoint's *.lan wildcard does not cover a second label, so this router asks the same
+# DNS-01 resolver for its own wildcard, review.lan + *.review.lan (one more cert in acme.json, renewed the same way).
+# lan-only and secure-headers come from the entrypoint, as for every other route.
+
+http:
+  routers:
+    review:
+      rule: 'Host(`review.{{ env "LAN_DOMAIN" }}`) || HostRegexp(`^[a-z0-9-]+\.review\.{{ env "LAN_DOMAIN" }}$`)'
+      entryPoints: [websecure]
+      service: review-hub
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: 'review.{{ env "LAN_DOMAIN" }}'
+            sans: ['*.review.{{ env "LAN_DOMAIN" }}']
+
+  services:
+    review-hub:
+      loadBalancer:
+        servers:
+          - url: http://${HUB_HOST}:${HUB_PORT}
