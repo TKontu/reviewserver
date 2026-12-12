@@ -47,6 +47,14 @@ my-server --host 0.0.0.0 --port $PORT              # on the devbox
 <h2>3. Done</h2>
 <p>It goes live within about 3 seconds. Nothing needs a restart. Put the <code>review link …</code> or <code>review app …</code> line in your project's README.</p>
 
+<h2>Page templates</h2>
+<p>Use these formats for review pages. Don't invent new layouts. Copy the template, fill in your data and follow its README's design rules.</p>
+<table>
+<tr><th>Review of</th><th>Template</th><th>Example</th></tr>
+<tr><td>A document or text (paper in the centre, metadata bubbles left, questions and decisions right)</td><td><code>/work/reviewserver/templates/doc-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/doc-review/">doc-review</a></td></tr>
+<tr><td>A 3D model or simulated system (settings panel left, results panel right, report on its own page)</td><td><code>/work/reviewserver/templates/model-review-a/</code><br><code>createReview(config)</code></td><td><a href="https://review-templates.__DOMAIN__/model-review-a/">model-review-a</a></td></tr>
+</table>
+
 <h2>CLI reference</h2>
 <table>
 <tr><th>Command</th><th>Effect</th></tr>
