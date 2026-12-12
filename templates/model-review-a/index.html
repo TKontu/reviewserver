@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bolted flange · model review (style A demo)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="model-review.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Demo of the style-A template with a procedural model (no external assets):
+// a bolted flange whose bolts are coloured by a made-up preload utilisation.
+import { createReview } from "./model-review.js";
+
+const N = 8, bolts = [];
+let loadSlider, findingsEl, tableEl, ready = false;
+const util = (i, load) => 0.45 + 0.5 * load * Math.max(0, Math.cos(2 * Math.PI * i / N));   // fake result per bolt
+const state = { load: 1, explode: 0, mode: "util", preset: "nominal" };
+const ramp = ["#3f9d6d", "#e2b93b", "#cc3d32"];
+
+const ctx = createReview({
+  title: "Bolted flange", meta: "Template demo · numbers are illustrative",
+  reportUrl: "report-example.html",
+  views: { iso: { label: "Iso", dir: [1, .8, 1.2], dist: 9 }, top: { label: "Top", dir: [0, 1, 0.0001], dist: 9 }, side: { label: "Side", dir: [1, 0, 0], dist: 9 } },
+  section: { label: "Half section", onToggle: on => { mats.forEach(m => m.clippingPlanes = on ? [clip] : []); } },
+  pick: {
+    targets: () => bolts, highlight: (o, sel) => { bolts.forEach(b => b.material.emissive.setHex(b === o || b === sel ? 0x333333 : 0)); },
+    describe: (b) => ({ title: `Bolt ${b.userData.i + 1}`, rows: [["Utilisation", (100 * util(b.userData.i, state.load)).toFixed(0), "%"],
+      ["Angle", (360 * b.userData.i / N).toFixed(0), "°"], ["Preload", (42 * util(b.userData.i, state.load)).toFixed(1), "kN"]] }),
+  },
+  shortcuts: [{ key: "→ / ←", keys: ["ArrowRight", "ArrowLeft"], label: "Load factor ±0.1", run: e => loadSlider.set(Math.max(0, Math.min(2, state.load + (e.key === "ArrowRight" ? .1 : -.1))), true) }],
+  // LEFT: settings, in the order "case → main variable → secondary inputs → display → animation → camera"
+  settings: (el, { ui, setView }) => {
+    const c = ui.group("Load case"); el.appendChild(c);
+    c.body.append(ui.select({ label: "Case", value: "nominal", options: [["nominal", "Nominal"], ["over", "Overload ×1.5"]],
+      onChange: v => loadSlider.set(v === "over" ? 1.5 : 1, true) }),
+      loadSlider = ui.slider({ label: "Load factor", min: 0, max: 2, step: .05, value: 1, format: v => "×" + v.toFixed(2), onInput: v => { state.load = v; update(); } }));
+    const d = ui.group("Display"); el.appendChild(d);
+    d.body.append(ui.select({ label: "Colour by", value: "util", options: [["util", "Utilisation"], ["none", "Plain"]], onChange: v => { state.mode = v; update(); } }),
+      ui.slider({ label: "Explode", min: 0, max: 1, step: .01, value: 0, format: v => v.toFixed(2), onInput: v => { state.explode = v; update(); } }));
+    const v = ui.group("Camera"); el.appendChild(v);
+    v.body.append(ui.segmented({ label: "View", value: "iso", options: [["iso", "Iso", { "data-view": "iso" }], ["top", "Top", { "data-view": "top" }], ["side", "Side", { "data-view": "side" }]], onChange: setView }));
+  },
+  // RIGHT: results, in the order "key figures → checks → selection → chart/table → legend → report link"
+  results: (el, { ui }) => {
+    const k = ui.group("Current state", { collapsible: false }); el.appendChild(k); findingsEl = k.body;
+    const s = ui.group("Selected bolt"); el.appendChild(s); s.body.appendChild(ui.selection());
+    const t = ui.group("Per bolt"); el.appendChild(t); tableEl = t.body;
+    const l = ui.group("Legend"); el.appendChild(l); l.body.appendChild(ui.legend());
+    el.appendChild(ui.reportLink());
+  },
+  onTheme: () => { if (ready) update(); },
+});
+
+const { THREE, scene, ui } = ctx;
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), mats = [];
+const mat = c => { const m = new THREE.MeshStandardMaterial({ color: c, metalness: .3, roughness: .45, side: THREE.DoubleSide }); mats.push(m); return m; };
+const ringA = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .4, 96, 1, true), mat(0x8d949c));
+const discA = new THREE.Mesh(new THREE.RingGeometry(1.2, 3, 96), mat(0x8d949c)); discA.rotation.x = -Math.PI / 2; discA.position.y = .2;
+const discA2 = discA.clone(); discA2.position.y = -.2;
+const top = new THREE.Group(); top.add(ringA, discA, discA2);
+const bottom = top.clone(); bottom.traverse(o => { if (o.isMesh) o.material = mat(0x6f86a6); });
+const pipe = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3, 64, 1, true), mat(0x6f86a6)); pipe.position.y = -1.9; bottom.add(pipe);
+scene.add(top, bottom);
+for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N;
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 1.6, 24), new THREE.MeshStandardMaterial({ metalness: .4, roughness: .4 }));
+  b.position.set(2.4 * Math.cos(a), 0, 2.4 * Math.sin(a)); b.userData.i = i; mats.push(b.material); bolts.push(b); scene.add(b); }
+
+const status = u => u >= 0.9 ? "fail" : u >= 0.75 ? "warn" : "pass";
+function color(u) { const c = new THREE.Color(ramp[0]); return u < .7 ? c.lerp(new THREE.Color(ramp[1]), u / .7) : new THREE.Color(ramp[1]).lerp(new THREE.Color(ramp[2]), Math.min((u - .7) / .3, 1)); }
+function update() {
+  top.position.y = .2 + state.explode * 1.5; bottom.position.y = -.2 - state.explode * .5;
+  const us = bolts.map(b => util(b.userData.i, state.load));
+  bolts.forEach((b, i) => b.material.color.copy(state.mode === "util" ? color(us[i]) : new THREE.Color(0xb0b6bd)));
+  const mx = Math.max(...us);
+  findingsEl.innerHTML = `
+    <div class="mr-kpis"><div class="mr-kpi">Max utilisation<b>${(mx * 100).toFixed(0)}<span class="u">%</span></b>bolt ${us.indexOf(mx) + 1}</div>
+    <div class="mr-kpi">Load<b>×${state.load.toFixed(2)}</b>of design load</div></div>
+    <div class="mr-chips">${ui.chip("Bolt preload", status(mx), (mx * 100).toFixed(0) + " %")}${ui.chip("Joint opening", state.load > 1.6 ? "fail" : "pass", state.load > 1.6 ? "yes" : "no")}${ui.chip("Thread shear", "pass", "38 %")}</div>`;
+  tableEl.innerHTML = `<table><thead><tr><th>Bolt</th><th class="n">Angle</th><th class="n">Utilisation</th></tr></thead><tbody>${us.map((u, i) =>
+    `<tr><td>${i + 1}</td><td class="n">${(360 * i / N).toFixed(0)} °</td><td class="n"><span class="mr-st ${status(u)}">${(u * 100).toFixed(0)} %</span></td></tr>`).join("")}</tbody></table>`;
+  ctx.setLegend({ title: state.mode === "util" ? "Bolt utilisation" : "Parts", ...(state.mode === "util" ? { ramp, labels: ["0 %", "100 %"] } : {}), items: [["#8d949c", "upper flange"], ["#6f86a6", "lower flange"]] });
+  ctx.refreshSelection(); ctx.requestRender();
+}
+ready = true; update(); ctx.fit(); ctx.progress(null);
+</script>
+</body>
+</html>
