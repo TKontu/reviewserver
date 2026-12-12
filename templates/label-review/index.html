@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Label review</title>
+<!--
+  Label review page template (labelling / batch decisions). See README.md next to this file.
+  To make a page: copy this file and replace the JSON in <script id="label-data">,
+  or empty that block and put items.json next to the page.
+  Everything outside the data block is the template; do not fork it per project.
+-->
+<style>
+/* Same fonts, tokens and chrome as doc-review and model-review-a. Offline the system fallbacks are used. */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/index.css");
+:root{
+  --bg:#eef0f3; --paper:#fffefb; --ink:#1d1f22; --ink-2:#4a4f57; --ink-3:#6b717a; --rule:#d9d6cf;
+  --chrome:#ffffff; --chrome-line:#dde2e8; --hover:#f1f4f8; --focus:#0b5cad; --shadow:0 1px 2px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --issue:#c0461b;    --issue-bg:rgba(213,94,0,.13);
+  --question:#0a6aa6; --question-bg:rgba(0,114,178,.12);
+  --decision:#00806a; --decision-bg:rgba(0,158,115,.13);
+  --note:#8a6d00;     --note-bg:rgba(230,159,0,.16);
+  --meta:#5d6470;     --meta-bg:transparent;
+  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,'Bitstream Charter',Georgia,serif;
+  --sans:'Inter Variable',Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+  color-scheme:light dark;
+}
+:root[data-theme=dark]{
+  --bg:#0e1114; --paper:#222428; --ink:#e7e5e0; --ink-2:#b9bcc2; --ink-3:#9298a1; --rule:#3a3d43;
+  --chrome:#161a1f; --chrome-line:#262c33; --hover:#1d2228; --focus:#7db8ef; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+  --issue:#f08a5d;    --issue-bg:rgba(240,138,93,.18);
+  --question:#6cb6e6; --question-bg:rgba(86,180,233,.17);
+  --decision:#4cc9a6; --decision-bg:rgba(0,158,115,.22);
+  --note:#e3c15a;     --note-bg:rgba(240,228,66,.14);
+  --meta:#a3a9b2; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:hidden}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- header (identical to doc-review) ---------- */
+#bar{position:sticky;top:0;z-index:20;background:var(--chrome);border-bottom:1px solid var(--chrome-line);color:var(--ink)}
+#bar .in{position:relative;height:52px;padding:0 12px 0 16px;display:flex;align-items:center;gap:12px}
+.ttl{flex:1;min-width:0;display:flex;align-items:baseline;gap:12px}
+#bar h1{font:650 15px/1.3 var(--sans);letter-spacing:-.005em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+#bar .sub{margin:0;font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0}
+.acts{display:flex;align-items:center;gap:4px;flex:none}
+.ib{border:0;background:transparent;border-radius:6px;padding:6px 8px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;color:var(--ink);min-height:32px}
+.ib:hover,.ib[aria-expanded=true]{background:var(--hover)}
+.ib svg{width:18px;height:18px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);opacity:.55}
+.dot.ok{background:var(--decision);opacity:1}.dot.warn{background:var(--issue);opacity:1}
+.mc{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+/* slim progress: a 2 px line on the bottom edge of the top line */
+body.mopen #bar{z-index:50}
+#prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
+#prog i{display:block;height:100%;width:0;background:var(--decision);transition:width .2s}
+#menu{position:absolute;right:12px;top:48px;width:300px;background:var(--paper);border:1px solid var(--chrome-line);border-radius:8px;
+  box-shadow:0 8px 28px rgba(0,0,0,.14);padding:6px;font-size:13px;z-index:30;max-height:calc(100vh - 60px);overflow:auto}
+.mh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:8px 8px 4px}
+.mrow{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:6px;padding:6px 8px;cursor:pointer;text-align:left;min-height:32px}
+.mrow:hover{background:var(--hover)}
+.mrow .lab{flex:1}.mrow .n{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.mrow .sw{width:28px;height:16px;border-radius:999px;background:var(--chrome-line);position:relative;flex:none;transition:background .15s}
+.mrow .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--paper);transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.mrow[aria-pressed=true] .sw{background:var(--decision)}.mrow[aria-pressed=true] .sw::after{left:14px}
+.mcounts{padding:4px 8px;color:var(--ink-2)}.mcounts b{color:var(--ink);font-weight:600}
+.mnav{display:flex;gap:4px;padding:0 4px}.mnav .mrow{justify-content:center;border:1px solid var(--chrome-line)}
+.msep{border:0;border-top:1px solid var(--chrome-line);margin:6px 2px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:2px 8px 6px;color:var(--ink-2);font-size:12px}
+kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg)}
+.sync{font-size:12px;color:var(--ink-3);padding:4px 8px 6px;display:flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--chrome-line);background:var(--paper);border-radius:6px;padding:4px 9px;cursor:pointer;line-height:1.3;min-height:30px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ---------- stage: optional left rail (desktop) | card ---------- */
+#stage{max-width:720px;margin:24px auto 40px;padding:0 16px}
+body.rail #stage{max-width:1120px;display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:28px;align-items:start}
+#card{background:var(--paper);box-shadow:var(--shadow);border-radius:8px;position:relative;min-width:0}
+#card.in-l{animation:inl .16s ease-out}#card.in-r{animation:inr .16s ease-out}
+@keyframes inl{from{opacity:.3;transform:translateX(-18px)}}@keyframes inr{from{opacity:.3;transform:translateX(18px)}}
+.ch{display:flex;align-items:center;gap:8px;padding:14px 18px 0 24px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ch .pos{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .pos b{color:var(--ink-2);font-weight:600}
+.ch .key{font:11.5px var(--mono)}
+.flag{border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;color:var(--ink-3);min-height:32px}
+.flag:hover{background:var(--hover)}
+.flag svg{width:15px;height:15px;fill:none}
+.flag[aria-pressed=true]{color:var(--issue);border-color:currentColor;background:var(--issue-bg)}
+.flag[aria-pressed=true] svg{fill:currentColor}
+.cb{padding:10px 24px 4px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:0 0 6px}
+.ititle{font:650 15px/1.35 var(--sans);margin:0 0 8px}
+/* the quoted passage */
+.ctxbtn{border:0;background:transparent;padding:2px 0;cursor:pointer;font-size:12.5px;color:var(--ink-3);display:inline-flex;gap:5px;align-items:center;min-height:28px}
+.ctxbtn:hover{color:var(--ink)}
+.ctx{font:16px/1.55 var(--serif);color:var(--ink-3);margin:0 0 6px}
+.passage{font:19px/1.6 var(--serif);font-optical-sizing:auto;color:var(--ink);margin:2px 0 10px;padding-left:14px;border-left:2px solid var(--rule);
+  font-kerning:normal;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+mark.hl{background:var(--note-bg);color:inherit;border-radius:2px;text-decoration:underline solid var(--note) 1.5px;text-underline-offset:3px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hlnote{font:italic 13px/1.4 var(--serif);color:var(--ink-3);margin:-4px 0 10px 14px}
+.fig{margin:4px 0 12px}.fig img{display:block;max-width:100%;height:auto;border-radius:4px;border:1px solid var(--rule);background:#fff}
+.fig figcaption{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.kv{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--ink-3)}
+.kv span b{font-weight:500;color:var(--ink-2)}
+/* model suggestion: hidden until asked for */
+.sugg{margin:4px 0 6px}
+.sugg>button{border:1px dashed var(--rule);background:transparent;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px;color:var(--ink-3);min-height:32px}
+.sugg>button:hover{color:var(--ink);border-color:var(--ink-3)}
+.sbox{border:1px solid var(--rule);border-left:2px solid var(--question);border-radius:0 6px 6px 0;padding:8px 12px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.sbox b{color:var(--ink);font-weight:600}
+/* question + answers (the dock) */
+.dock{padding:12px 24px 16px;border-top:1px solid var(--rule);margin-top:10px;background:var(--paper);border-radius:0 0 8px 8px}
+.q{font:600 15.5px/1.4 var(--sans);margin:0 0 10px}
+.q .hint{display:block;font-weight:400;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.opts{display:grid;gap:6px;margin:0 0 10px}
+.opts.cols{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--chrome-line);background:var(--paper);border-radius:6px;
+  padding:8px 12px;cursor:pointer;text-align:left;min-height:48px;font-size:14.5px;line-height:1.3;transition:background .1s,border-color .1s}
+.opt:hover{border-color:var(--ink-3)}
+.opt .k{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink-3);background:var(--bg);flex:none}
+.opt .t{flex:1;min-width:0}.opt .t small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+.opt .ck{width:18px;height:18px;flex:none;border:1.5px solid var(--ink-3);border-radius:50%;display:grid;place-items:center;font-size:12px;line-height:1}
+.opts.multi .opt .ck{border-radius:4px}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.opt[aria-pressed=true] .t small{color:inherit;opacity:.75}
+.opt[aria-pressed=true] .k{background:transparent;color:inherit;border-color:currentColor;opacity:.7}
+.opt[aria-pressed=true] .ck{border-color:currentColor}
+.opt[aria-pressed=true] .ck::before{content:"✓"}
+/* accept / reject / skip: tint + glyph, never colour alone */
+.opts.decision{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.decision .opt{justify-content:center;font-weight:550}
+.opts.decision .opt .g{font-weight:700}
+.opt.good .g{color:var(--decision)}.opt.bad .g{color:var(--issue)}.opt.neutral .g{color:var(--ink-3)}
+.opt.good[aria-pressed=true]{background:var(--decision);border-color:var(--decision);color:var(--paper)}
+.opt.bad[aria-pressed=true]{background:var(--issue);border-color:var(--issue);color:var(--paper)}
+.opt[aria-pressed=true] .g{color:inherit}
+.opts.decision .opt[aria-pressed=true] .ck{display:none}
+.opts.decision .ck{display:none}
+/* 1-5 scale */
+.opts.scale{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;margin-bottom:4px}
+.opts.scale .opt{justify-content:center;flex-direction:column;gap:0;font:600 17px/1.1 var(--sans);font-variant-numeric:tabular-nums;padding:6px 4px}
+.opts.scale .opt small{font:400 11px/1.2 var(--sans);color:var(--ink-3)}
+.opts.scale .opt[aria-pressed=true] small{color:inherit;opacity:.75}
+.opts.scale .ck,.opts.scale .k{display:none}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin:0 0 10px}
+/* confidence + note row */
+.extra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.seg{display:inline-flex;border:1px solid var(--chrome-line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--chrome-line);background:var(--paper);padding:4px 10px;cursor:pointer;font-size:12.5px;min-height:32px}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.extra .lbl{font-size:12px;color:var(--ink-3)}
+.note{width:100%;min-height:44px;resize:vertical;border:1px solid var(--chrome-line);border-radius:6px;padding:8px 10px;
+  background:var(--bg);font-size:14px;line-height:1.4;display:block}
+.note.big{min-height:96px}
+.nav{display:flex;align-items:center;gap:6px;margin-top:10px}
+.nav .btn{min-height:44px;padding:4px 14px;font-size:14px}
+.nav .grow{flex:1;text-align:center;font-size:12px;color:var(--ink-3)}
+.nav .btn.pri{min-width:112px}
+
+/* ---------- list view: left rail (desktop) or sheet ---------- */
+#list{background:var(--paper);display:flex;flex-direction:column;min-width:0}
+body.rail #list{position:sticky;top:76px;max-height:calc(100vh - 100px);border-radius:8px;box-shadow:var(--shadow)}
+body:not(.rail) #list{position:fixed;z-index:40;left:50%;top:76px;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);
+  max-height:calc(100vh - 110px);border:1px solid var(--chrome-line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.lh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-size:13px;color:var(--ink-2)}
+.lh span{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:2px 12px 10px;border-bottom:1px solid var(--rule)}
+.chip{border:1px solid var(--chrome-line);background:var(--paper);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12.5px;min-height:28px;display:inline-flex;gap:5px;align-items:center}
+.chip:hover{border-color:var(--ink-3)}
+.chip .n{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[aria-pressed=true] .n{color:inherit;opacity:.7}
+#rows{overflow:auto;padding:4px 6px 8px;-webkit-overflow-scrolling:touch;list-style:none;margin:0}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:100%;border:0;background:transparent;
+  border-radius:6px;padding:7px 8px;cursor:pointer;text-align:left;font-size:13px;min-height:44px}
+.row:hover{background:var(--hover)}
+.row.cur{background:var(--hover);box-shadow:inset 2px 0 0 var(--focus)}
+.row .i{font:11.5px var(--mono);color:var(--ink-3);text-align:right}
+.row .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2);font-family:var(--serif);font-size:14px}
+.row .a{font-size:12px;color:var(--ink);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;align-items:center}
+.row .a .none{color:var(--ink-3)}
+.row .a .fl{color:var(--issue)}
+.row.done .s{color:var(--ink-3)}
+.row .a .v{border:1px solid var(--chrome-line);border-radius:999px;padding:0 7px}
+.empty{padding:14px;color:var(--ink-3);font-size:13px}
+
+/* ---------- intro ---------- */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:35}
+#intro{position:fixed;z-index:45;left:50%;top:84px;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;
+  background:var(--paper);border:1px solid var(--chrome-line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:20px 24px 18px}
+#intro h2{font:650 18px/1.3 var(--sans);margin:0 0 8px}
+#intro .ib-body p{margin:0 0 10px;font-size:14.5px;color:var(--ink-2)}
+#intro .ik{font-size:12.5px;color:var(--ink-3);margin:8px 0 14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+#intro .acts2{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#intro .acts2 .btn{min-height:40px;padding:4px 16px;font-size:14px}
+#intro .acts2 .st{flex:1;font-size:12.5px;color:var(--ink-3)}
+
+.done-card{padding:28px 24px;text-align:center;color:var(--ink-2)}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:6px;padding:7px 14px;font-size:13px;z-index:60;
+  box-shadow:var(--shadow);opacity:0;transition:opacity .15s;pointer-events:none}
+#toast.on{opacity:1}
+
+/* tablet */
+@media (max-width:1099px){body.rail #stage{display:block;max-width:720px}}
+/* phone: card is the screen, answers sit at thumb reach, menus become bottom sheets */
+@media (max-width:760px){
+  #bar .in{padding:0 6px 0 14px;height:48px}
+  #bar .sub{display:none}
+  #stage{margin:0;padding:0}
+  #card{border-radius:0;box-shadow:none;min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px);display:flex;flex-direction:column}
+  .ch{padding:12px 10px 0 18px}
+  .cb{padding:8px 18px 4px;flex:1}
+  .passage{font-size:18px;line-height:1.55;padding-left:12px}
+  .dock{position:sticky;bottom:0;border-radius:14px 14px 0 0;padding:12px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -6px 20px rgba(0,0,0,.08);border-top:1px solid var(--chrome-line);z-index:5}
+  .opt{min-height:50px}
+  .opts.decision .opt{min-height:54px}
+  .nav .hidek{display:none}
+  #menu,body:not(.rail) #list,#intro{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;transform:none;border-radius:14px 14px 0 0;max-height:80vh;
+    box-shadow:0 -8px 30px rgba(0,0,0,.18);border:0;border-top:1px solid var(--chrome-line)}
+  #menu{overflow:auto;padding:14px 10px calc(14px + env(safe-area-inset-bottom));font-size:14.5px}
+  #list{padding-top:8px;padding-bottom:env(safe-area-inset-bottom)}
+  #intro{padding:22px 18px calc(16px + env(safe-area-inset-bottom))}
+  #menu::before,#list::before,#intro::before{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--rule)}
+  .mrow{min-height:42px}
+  .keys-sec,#intro .ik{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>try{var t=localStorage.getItem("doc-review:theme")||"auto";document.documentElement.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;}catch(e){}</script>
+</head>
+<body>
+<header id="bar"><div class="in">
+  <div class="ttl"><h1 id="title">Label review</h1><p class="sub" id="sub"></p></div>
+  <div class="acts">
+    <button class="ib" id="theme" type="button" aria-label="Theme: auto" title="Theme: auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+    <button class="ib" id="menu-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="dot" id="sdot" aria-hidden="true"></span>Review <span class="mc" id="mcount"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div id="prog" role="progressbar" aria-label="Answered" aria-valuemin="0"><i></i></div>
+  <div id="menu" role="dialog" aria-label="Review tools" hidden>
+    <div class="mcounts" id="counts" aria-live="polite"></div>
+    <div class="mnav"><button class="mrow" id="prev" type="button">← Previous</button><button class="mrow" id="next" type="button">Next →</button></div>
+    <button class="mrow" id="m-first" type="button"><span class="lab">Go to first unanswered</span></button>
+    <button class="mrow" id="m-list" type="button"><span class="lab">All items</span><kbd>l</kbd></button>
+    <button class="mrow" id="m-intro" type="button"><span class="lab">Instructions</span></button>
+    <hr class="msep">
+    <button class="mrow" id="m-auto" type="button" aria-pressed="true"><span class="lab">Advance after answering</span><span class="sw" aria-hidden="true"></span></button>
+    <button class="mrow" id="m-rail" type="button" aria-pressed="false"><span class="lab">Keep list open on the left</span><span class="sw" aria-hidden="true"></span></button>
+    <hr class="msep">
+    <button class="mrow" id="export" type="button" title="Download the answers as JSON"><span class="lab">Export answers (JSON)</span></button>
+    <div class="sync" role="status"><span class="dot" id="sdot2"></span><span id="sync"></span></div>
+    <div class="keys-sec"><hr class="msep"><div class="mh">Keys</div>
+    <div class="keys"><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Pick an option (again to unpick)</span>
+      <span><kbd>Enter</kbd> <kbd>→</kbd></span><span>Next item</span><span><kbd>←</kbd></span><span>Previous item</span>
+      <span><kbd>n</kbd></span><span>Write a note</span><span><kbd>f</kbd></span><span>Flag for later</span>
+      <span><kbd>u</kbd></span><span>Undo</span><span><kbd>s</kbd></span><span>Show the suggestion</span>
+      <span><kbd>l</kbd></span><span>All items</span><span><kbd>m</kbd></span><span>This menu</span><span><kbd>Esc</kbd></span><span>Close / leave the note</span></div></div>
+  </div>
+</div></header>
+
+<main id="stage">
+  <section id="list" aria-label="All items" hidden>
+    <div class="lh"><span id="lcount"></span><button class="btn" id="lclose" type="button">Close</button></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+    <ul id="rows"></ul>
+  </section>
+  <article id="card" aria-live="polite"></article>
+</main>
+<div id="scrim" hidden></div>
+<section id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-h" hidden>
+  <h2 id="intro-h">Instructions</h2><div class="ib-body" id="intro-b"></div>
+  <div class="ik"><span><kbd>1</kbd>–<kbd>9</kbd> pick</span><span><kbd>Enter</kbd> next</span><span><kbd>←</kbd> back</span><span><kbd>n</kbd> note</span><span><kbd>f</kbd> flag</span><span><kbd>u</kbd> undo</span></div>
+  <div class="acts2"><span class="st" id="intro-st"></span><button class="btn pri" id="intro-go" type="button">Start</button></div>
+</section>
+<div id="toast" role="status"></div>
+
+<!-- ======================= DATA (replace this block) ======================= -->
+<script type="application/json" id="label-data">
+{
+  "schema": "label-review/1",
+  "id": "example-abstract-labels-v1",
+  "title": "Abstract sentences: moves and claim checks",
+  "subtitle": "Example batch, 25 items",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "instructions": [
+    "Each card shows one sentence from a research abstract, or one claim a summariser extracted from it. Answer the question under the passage. Most cards take a single tap.",
+    "Use Skip when you cannot tell; flag a card to come back to it. A note is always optional. The model's suggestion stays hidden until you ask for it, so answer first if you can.",
+    "Answers are saved in this browser as you go. Use Review → Export when you are done."
+  ],
+  "defaults": {"note": true},
+  "option_sets": {
+    "move": {"type": "single", "question": "Which rhetorical move does the highlighted sentence make?", "options": [
+      {"value": "background", "label": "Background", "hint": "What is known or assumed"},
+      {"value": "gap", "label": "Gap", "hint": "What is missing or wrong"},
+      {"value": "aim", "label": "Aim", "hint": "What this study sets out to do"},
+      {"value": "method", "label": "Method", "hint": "How it was done"},
+      {"value": "result", "label": "Result", "hint": "What was found"},
+      {"value": "implication", "label": "Implication", "hint": "What follows from it"}]},
+    "verdict": {"type": "decision", "question": "Is this extracted claim supported by the passage?", "options": [
+      {"value": "accept", "label": "Accept", "tone": "good"},
+      {"value": "reject", "label": "Reject", "tone": "bad"},
+      {"value": "skip", "label": "Skip", "tone": "neutral"}]},
+    "faith": {"type": "scale", "question": "How faithful is the summary to the passage?", "min_label": "Unsupported", "max_label": "Fully supported", "options": [
+      {"value": 1, "label": "1"}, {"value": 2, "label": "2"}, {"value": 3, "label": "3"}, {"value": 4, "label": "4"}, {"value": 5, "label": "5"}]},
+    "issues": {"type": "multi", "question": "Which problems does the summary have? Pick all that apply.", "options": [
+      {"value": "hedge_lost", "label": "Hedging lost"},
+      {"value": "number_changed", "label": "Number changed"},
+      {"value": "overclaim", "label": "Overclaims"},
+      {"value": "wrong_subject", "label": "Wrong subject"},
+      {"value": "none", "label": "None of these"}]},
+    "text": {"type": "text", "question": "Rewrite the claim so that it is supported, or leave a short comment.", "placeholder": "Your wording…"}
+  },
+  "items": [
+    {"key": "abs01-s1", "group": "Abstract 1 · soil moisture", "options": "move", "confidence": true,
+     "text": "Soil moisture sensors are widely used to schedule irrigation in orchards.",
+     "after": "However, their readings drift as the probe's contact with the soil changes over a season.",
+     "highlights": [{"quote": "widely used to schedule irrigation"}],
+     "suggestion": {"answer": "background", "text": "States accepted practice without a citation of new evidence."}},
+    {"key": "abs01-s2", "group": "Abstract 1 · soil moisture", "options": "move", "confidence": true,
+     "before": "Soil moisture sensors are widely used to schedule irrigation in orchards.",
+     "text": "However, their readings drift as the probe's contact with the soil changes over a season.",
+     "after": "We tested whether a monthly in-field recalibration removes this drift.",
+     "highlights": [{"quote": "readings drift"}],
+     "suggestion": {"answer": "gap", "text": "The contrastive 'However' marks a problem with the practice just described."}},
+    {"key": "abs01-s3", "group": "Abstract 1 · soil moisture", "options": "move",
+     "before": "However, their readings drift as the probe's contact with the soil changes over a season.",
+     "text": "We tested whether a monthly in-field recalibration removes this drift.",
+     "after": "Forty probes were installed in two apple orchards and compared with gravimetric samples every two weeks."},
+    {"key": "abs01-s4", "group": "Abstract 1 · soil moisture", "options": "move",
+     "before": "We tested whether a monthly in-field recalibration removes this drift.",
+     "text": "Forty probes were installed in two apple orchards and compared with gravimetric samples every two weeks.",
+     "after": "Recalibration reduced the mean absolute error from 4.1 to 1.7 volumetric percent."},
+    {"key": "abs01-c1", "group": "Abstract 1 · soil moisture", "options": "verdict", "title": "Extracted claim",
+     "text": "Recalibration reduced the mean absolute error from 4.1 to 1.7 volumetric percent.",
+     "fields": {"Claim": "Monthly recalibration cut sensor error by more than half.", "Extractor": "v2.3"},
+     "suggestion": {"answer": "accept", "text": "1.7 / 4.1 = 0.41, so the error fell by 59 %."}},
+    {"key": "abs01-c2", "group": "Abstract 1 · soil moisture", "options": "verdict", "title": "Extracted claim", "confidence": true,
+     "text": "The effect was smaller in the sandier of the two orchards, where error fell only to 2.6 percent.",
+     "fields": {"Claim": "Recalibration works equally well in all soil types.", "Extractor": "v2.3"},
+     "suggestion": {"answer": "reject", "text": "The passage reports a smaller effect in sandy soil, contradicting 'equally well'."}},
+    {"key": "abs01-sum", "group": "Abstract 1 · soil moisture", "options": "faith", "title": "Summary",
+     "text": "Monthly recalibration of soil moisture probes reduced their error in two apple orchards, less so in sandy soil.",
+     "before": "Recalibration reduced the mean absolute error from 4.1 to 1.7 volumetric percent. The effect was smaller in the sandier of the two orchards.",
+     "fields": {"Summariser": "short-3", "Length": "18 words"}},
+    {"key": "abs02-s1", "group": "Abstract 2 · bus timetables", "options": "move", "confidence": true,
+     "text": "We estimate how much waiting time riders save when a suburban bus line moves from a 15-minute to a 10-minute headway.",
+     "highlights": [{"quote": "We estimate"}],
+     "suggestion": {"answer": "aim", "text": "'We estimate how much…' states the study's purpose."}},
+    {"key": "abs02-s2", "group": "Abstract 2 · bus timetables", "options": "move",
+     "before": "We estimate how much waiting time riders save when a suburban bus line moves from a 15-minute to a 10-minute headway.",
+     "text": "Using 1.2 million smart-card taps from 2024 and 2025, we match each boarding to the preceding departure and model arrival times at the stop.",
+     "highlights": [{"quote": "1.2 million smart-card taps"}]},
+    {"key": "abs02-s3", "group": "Abstract 2 · bus timetables", "options": "move", "confidence": true,
+     "text": "Average waits fell by 2.1 minutes, but only for riders who did not consult a timetable before leaving home.",
+     "after": "Riders who planned their trip saw no measurable change.",
+     "suggestion": {"answer": "result", "text": "Reports a measured quantity; the 'but only' clause is still part of the finding."}},
+    {"key": "abs02-s4", "group": "Abstract 2 · bus timetables", "options": "move",
+     "before": "Riders who planned their trip saw no measurable change.",
+     "text": "Frequency increases may therefore matter most on lines with many occasional riders.",
+     "highlights": [{"quote": "may therefore matter most"}]},
+    {"key": "abs02-c1", "group": "Abstract 2 · bus timetables", "options": "verdict", "title": "Extracted claim", "confidence": true,
+     "text": "Average waits fell by 2.1 minutes, but only for riders who did not consult a timetable before leaving home.",
+     "fields": {"Claim": "A 10-minute headway saves every rider about two minutes of waiting.", "Extractor": "v2.3"},
+     "highlights": [{"quote": "but only for riders who did not consult a timetable"}],
+     "suggestion": {"answer": "reject", "text": "'Every rider' ignores the restriction to riders who did not plan."}},
+    {"key": "abs02-iss", "group": "Abstract 2 · bus timetables", "options": "issues", "title": "Summary",
+     "text": "Shorter headways cut waiting by 2.1 minutes for all riders, proving that frequency is the main driver of ridership.",
+     "before": "Average waits fell by 2.1 minutes, but only for riders who did not consult a timetable before leaving home. Riders who planned their trip saw no measurable change.",
+     "after": "Frequency increases may therefore matter most on lines with many occasional riders.",
+     "highlights": [{"quote": "for all riders"}, {"quote": "proving", "note": "Original: 'may therefore matter most'"}],
+     "fields": {"Summariser": "short-3"}},
+    {"key": "abs02-fix", "group": "Abstract 2 · bus timetables", "options": "text", "title": "Rewrite",
+     "text": "A 10-minute headway saves every rider about two minutes of waiting.",
+     "fields": {"Rejected by": "2 of 3 earlier reviewers"}},
+    {"key": "abs03-s1", "group": "Abstract 3 · library loans", "options": "move",
+     "text": "Public libraries in mid-sized towns lend fewer print books each year, while e-book loans grow.",
+     "after": "Little is known about whether the two trends involve the same borrowers."},
+    {"key": "abs03-s2", "group": "Abstract 3 · library loans", "options": "move", "confidence": true,
+     "before": "Public libraries in mid-sized towns lend fewer print books each year, while e-book loans grow.",
+     "text": "Little is known about whether the two trends involve the same borrowers.",
+     "suggestion": {"answer": "gap", "text": "'Little is known' is the classic gap marker."}},
+    {"key": "abs03-fig", "group": "Abstract 3 · library loans", "options": "verdict", "title": "Figure claim",
+     "image": {"src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150'%3E%3Crect width='320' height='150' fill='%23fff'/%3E%3Cg font-family='sans-serif' font-size='10' fill='%23555'%3E%3Ctext x='30' y='144'%3E2019%3C/text%3E%3Ctext x='270' y='144'%3E2025%3C/text%3E%3Ctext x='238' y='40' fill='%230a6aa6'%3Ee-book%3C/text%3E%3Ctext x='238' y='92' fill='%23c0461b'%3Eprint%3C/text%3E%3C/g%3E%3Cpath d='M30 130H300M30 10V130' stroke='%23999'/%3E%3Cpolyline points='30,30 80,40 130,52 180,66 230,80 290,96' fill='none' stroke='%23c0461b' stroke-width='2'/%3E%3Cpolyline points='30,120 80,110 130,96 180,74 230,58 290,44' fill='none' stroke='%230a6aa6' stroke-width='2' stroke-dasharray='5 3'/%3E%3C/svg%3E", "alt": "Line chart: print loans fall and e-book loans rise between 2019 and 2025, crossing around 2023.", "caption": "Figure 1. Loans per 1,000 residents, 2019–2025 (illustrative)."},
+     "text": "E-book loans overtook print loans in 2023.",
+     "fields": {"Claim": "E-book loans overtook print loans around 2023.", "Source": "Figure 1"}},
+    {"key": "abs03-s3", "group": "Abstract 3 · library loans", "options": "move",
+     "text": "Linking anonymised loan records from four libraries, we followed 38,000 borrowers over six years.",
+     "highlights": [{"quote": "we followed 38,000 borrowers"}]},
+    {"key": "abs03-s4", "group": "Abstract 3 · library loans", "options": "move",
+     "text": "Most e-book borrowers had never borrowed a print book; the print decline came mainly from older borrowers lending less.",
+     "suggestion": {"answer": "result", "text": "Reports the main finding of the linked records."}},
+    {"key": "abs03-sum", "group": "Abstract 3 · library loans", "options": "faith", "title": "Summary", "confidence": true,
+     "text": "E-books are not replacing print among the same readers; they reach new borrowers while older readers borrow less.",
+     "before": "Most e-book borrowers had never borrowed a print book; the print decline came mainly from older borrowers lending less."},
+    {"key": "abs03-iss", "group": "Abstract 3 · library loans", "options": "issues", "title": "Summary",
+     "text": "E-books caused a 40 % fall in print lending among older borrowers.",
+     "before": "Most e-book borrowers had never borrowed a print book; the print decline came mainly from older borrowers lending less.",
+     "highlights": [{"quote": "caused"}, {"quote": "40 %"}]},
+    {"key": "abs04-s1", "group": "Abstract 4 · bridge sensors", "options": "move",
+     "text": "Strain gauges on a 1970s road bridge were sampled at 100 Hz for 18 months, alongside traffic counts and temperature.",
+     "after": "Daily temperature swings explained 70 % of the strain variance."},
+    {"key": "abs04-c1", "group": "Abstract 4 · bridge sensors", "options": "verdict", "title": "Extracted claim",
+     "text": "Daily temperature swings explained 70 % of the strain variance; heavy vehicles explained less than 10 %.",
+     "fields": {"Claim": "Temperature matters more than traffic for strain on this bridge."},
+     "suggestion": {"answer": "accept", "text": "70 % against under 10 % of variance supports 'matters more'."}},
+    {"key": "abs04-s2", "group": "Abstract 4 · bridge sensors", "options": "move", "confidence": true,
+     "text": "Monitoring programmes that trigger alarms on raw strain may thus raise most of their alerts on hot afternoons rather than under load.",
+     "highlights": [{"quote": "may thus raise"}]},
+    {"key": "batch-comment", "group": "Wrap-up", "options": "text", "title": "Anything else?",
+     "question": "Any comment on the batch as a whole: unclear instructions, a recurring problem, cards that should be split?",
+     "text": "Optional. This is the last card."}
+  ]
+}
+</script>
+<!-- ===================== END DATA ===================== -->
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+var PHONE=761, RAIL=1100;
+
+function load(){
+  var raw=$("label-data").textContent.trim();
+  if(raw)return Promise.resolve(JSON.parse(raw));
+  return fetch("items.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("items.json: HTTP "+r.status);return r.json();});
+}
+load().then(start).catch(function(e){$("card").replaceChildren(el("div","done-card","Could not load the label data: "+e.message));});
+
+function start(D){
+var items=D.items||[], SETS=D.option_sets||{}, DEF=D.defaults||{};
+var byKey={};items.forEach(function(it,i){it._i=i;byKey[it.key]=it;});
+$("title").textContent=D.title||"Label review";document.title=D.title||"Label review";
+$("sub").textContent=D.subtitle||"";
+
+/* option set of an item: a name from option_sets, an inline set, or none (= free text) */
+function setOf(it){
+  var o=it.options!=null?it.options:DEF.options;
+  var s=typeof o==="string"?SETS[o]:o;
+  if(!s)s={type:"text"};
+  if(!s.type)s.type="single";
+  return s;
+}
+function questionOf(it){var s=setOf(it);return it.question||s.question||DEF.question||"";}
+
+/* ---------------- state ---------------- */
+var STORE="label-review:"+D.id;
+var S={answers:{},auto:true,rail:false,intro:false};
+function readStore(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
+/* carry answers from earlier page ids (oldest first, later wins), then this page's own */
+(D.previous_ids||[]).concat([D.id]).forEach(function(pid){var v=readStore("label-review:"+pid);if(!v)return;
+  if(v.answers)Object.keys(v.answers).forEach(function(k){if(byKey[k])S.answers[k]=v.answers[k];});
+  if(pid===D.id){["auto","rail","intro"].forEach(function(f){if(f in v)S[f]=v[f];});}});
+function ans(it){return S.answers[it.key]||{};}
+function hasValue(v){return v!=null&&v!==""&&!(Array.isArray(v)&&!v.length);}
+function answered(it){var a=ans(it);return setOf(it).type==="text"?!!(a.note&&a.note.trim()):hasValue(a.value);}
+function optLabel(s,v){var o=(s.options||[]).filter(function(x){return x.value===v;})[0];return o?String(o.label):String(v);}
+function answerText(it){var a=ans(it),s=setOf(it);
+  if(s.type==="text")return a.note?"“"+a.note.trim()+"”":"";
+  if(!hasValue(a.value))return "";
+  return Array.isArray(a.value)?a.value.map(function(v){return optLabel(s,v);}).join(", "):optLabel(s,a.value);}
+
+var cur=0, undoStack=[], revealed={}, ctxOpen=false, filter="all";
+function firstOpen(){for(var i=0;i<items.length;i++)if(!answered(items[i]))return i;return -1;}
+
+function save(){
+  try{localStorage.setItem(STORE,JSON.stringify(S));sync(server?"Saving…":"Saved in this browser");}
+  catch(e){sync("Not saved: storage unavailable");}
+  if(server)push();
+}
+function change(it,patch,noUndo){
+  var before=S.answers[it.key]?JSON.parse(JSON.stringify(S.answers[it.key])):null;
+  if(!noUndo){var top=undoStack[undoStack.length-1];
+    if(!(patch.note!=null&&top&&top.key===it.key&&top.note))undoStack.push({key:it.key,prev:before,note:patch.note!=null});
+    if(undoStack.length>200)undoStack.shift();}
+  var a=S.answers[it.key]||{};Object.keys(patch).forEach(function(k){a[k]=patch[k];});
+  ["value","note","confidence","flag"].forEach(function(k){if(!hasValue(a[k])||a[k]===false)delete a[k];});
+  if(revealed[it.key]&&a.saw_suggestion==null)a.saw_suggestion=!hasValue(before&&before.value)?"before_answer":"after_answer";
+  a.at=new Date().toISOString();
+  if(hasValue(a.value)||a.note||a.flag||a.confidence)S.answers[it.key]=a;else delete S.answers[it.key];
+  save();
+}
+function undo(){var u=undoStack.pop();if(!u){toast("Nothing to undo");return;}
+  if(u.prev)S.answers[u.key]=u.prev;else delete S.answers[u.key];save();
+  go(byKey[u.key]._i,0);toast("Undone");}
+
+/* ---------------- card ---------------- */
+function svgFlag(){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
+  s.innerHTML='<path d="M5 21V4h11l-1.5 4L16 12H5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/>';
+  s.firstChild.setAttribute("fill","inherit");return s;}
+function highlighted(text,hls){ /* text only, never HTML; marks every listed quote (nth occurrence) */
+  var frag=document.createDocumentFragment(),spans=[];
+  (hls||[]).forEach(function(h){if(!h.quote)return;var at=-1,n=h.occurrence||1;
+    for(var i=0;i<n;i++){at=text.indexOf(h.quote,at+1);if(at<0)break;}
+    if(at>=0)spans.push({s:at,e:at+h.quote.length,h:h});});
+  spans.sort(function(a,b){return a.s-b.s;});var pos=0;
+  spans.forEach(function(sp){if(sp.s<pos)return;frag.append(document.createTextNode(text.slice(pos,sp.s)));
+    var m=el("mark","hl",text.slice(sp.s,sp.e));if(sp.h.note)m.title=sp.h.note;frag.append(m);pos=sp.e;});
+  frag.append(document.createTextNode(text.slice(pos)));return {frag:frag,notes:spans.filter(function(s){return s.h.note;})};
+}
+function render(dir){
+  var card=$("card");card.replaceChildren();card.className="";
+  if(!items.length){card.append(el("div","done-card","No items."));return;}
+  var it=items[cur],s=setOf(it),a=ans(it);
+  /* header line: position, group, key, flag */
+  var ch=el("div","ch"),pos=el("span","pos");
+  var b=el("b","",(cur+1)+" / "+items.length);pos.append(b);
+  if(it.group)pos.append(document.createTextNode(" · "+it.group));
+  ch.append(pos,el("span","key",it.key));
+  var fl=el("button","flag");fl.type="button";fl.setAttribute("aria-pressed",String(!!a.flag));fl.title="Flag for later (f)";
+  fl.append(svgFlag(),el("span","",a.flag?"Flagged":"Flag"));fl.onclick=function(){toggleFlag();};
+  ch.append(fl);card.append(ch);
+  /* body */
+  var cb=el("div","cb");
+  if(it.title)cb.append(el("p","eyebrow",it.title));
+  if(it.before||it.after){var cbn=el("button","ctxbtn",(ctxOpen?"Hide":"Show")+" context");cbn.type="button";cbn.setAttribute("aria-expanded",String(ctxOpen));
+    cbn.onclick=function(){ctxOpen=!ctxOpen;render();};cb.append(cbn);}
+  if(ctxOpen&&it.before)cb.append(el("p","ctx",it.before));
+  if(it.text){var hl=highlighted(String(it.text),it.highlights),bq=el("blockquote","passage");bq.append(hl.frag);cb.append(bq);
+    hl.notes.forEach(function(n){cb.append(el("p","hlnote","“"+n.h.quote+"”: "+n.h.note));});}
+  if(ctxOpen&&it.after)cb.append(el("p","ctx",it.after));
+  if(it.image&&it.image.src){var f=el("figure","fig"),im=el("img");im.src=it.image.src;im.alt=it.image.alt||"";im.loading="lazy";f.append(im);
+    if(it.image.caption)f.append(el("figcaption","",it.image.caption));cb.append(f);}
+  if(it.fields){var kv=el("div","kv");Object.keys(it.fields).forEach(function(k){var sp=el("span","",k+": ");sp.append(el("b","",String(it.fields[k])));kv.append(sp);});
+    /* a "Claim" field is the thing being judged: show it big, not muted */
+    if(it.fields.Claim){var cl=el("p","ititle",String(it.fields.Claim));cb.append(cl);kv.removeChild(kv.firstChild);
+      kv.replaceChildren();Object.keys(it.fields).forEach(function(k){if(k==="Claim")return;var sp=el("span","",k+": ");sp.append(el("b","",String(it.fields[k])));kv.append(sp);});}
+    if(kv.childNodes.length)cb.append(kv);}
+  if(it.suggestion){var sg=el("div","sugg");
+    if(revealed[it.key]){var bx=el("div","sbox");bx.append(el("b","","Model suggestion"+(hasValue(it.suggestion.answer)?": "+optLabel(s,it.suggestion.answer):"")));
+      if(it.suggestion.text){bx.append(document.createElement("br"),document.createTextNode(it.suggestion.text));}sg.append(bx);}
+    else{var sb=el("button","","Show model suggestion");sb.type="button";sb.title="Hidden so it does not bias you. Shortcut: s";sb.onclick=reveal;sg.append(sb);}
+    cb.append(sg);}
+  card.append(cb);
+  /* dock: question, choices, extras, nav */
+  var dk=el("div","dock"),q=el("p","q",questionOf(it));q.id="q-"+cur;
+  if(s.type==="multi")q.append(el("span","hint","Several allowed. Tap again to remove."));
+  dk.append(q);
+  if(s.type!=="text"){
+    var opts=el("div","opts "+s.type);opts.setAttribute("role","group");opts.setAttribute("aria-labelledby",q.id);
+    if(s.type==="scale")opts.style.setProperty("--n",(s.options||[]).length);
+    if(s.type==="single"&&(s.options||[]).length>=4&&!(s.options||[]).some(function(o){return o.hint;}))opts.classList.add("cols");
+    (s.options||[]).forEach(function(o,i){
+      var on=Array.isArray(a.value)?a.value.indexOf(o.value)>=0:a.value===o.value;
+      var bt=el("button","opt"+(o.tone?" "+o.tone:""));bt.type="button";bt.setAttribute("aria-pressed",String(on));bt.dataset.i=i;
+      if(i<9)bt.append(el("span","k",String(i+1)));
+      if(s.type==="decision")bt.append(el("span","g",o.tone==="good"?"✓":o.tone==="bad"?"✕":"–"));
+      var t=el("span","t",String(o.label));if(o.hint&&s.type!=="scale")t.append(el("small","",o.hint));
+      bt.append(t,el("span","ck"));
+      if(s.type==="scale"&&i===0&&s.min_label)bt.title=s.min_label;
+      if(s.type==="scale"&&i===s.options.length-1&&s.max_label)bt.title=s.max_label;
+      bt.onclick=function(){pick(i);};opts.append(bt);});
+    dk.append(opts);
+    if(s.type==="scale"&&(s.min_label||s.max_label)){var en=el("div","ends");en.append(el("span","","← "+(s.min_label||"")),el("span","",(s.max_label||"")+" →"));dk.append(en);}
+  }
+  var ex=el("div","extra"),wantConf=it.confidence!=null?it.confidence:DEF.confidence;
+  if(wantConf){var lb=el("span","lbl","Confidence");var seg=el("div","seg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Confidence");
+    ["low","medium","high"].forEach(function(c){var bt=el("button","",c[0].toUpperCase()+c.slice(1));bt.type="button";bt.setAttribute("aria-pressed",String(a.confidence===c));
+      bt.onclick=function(){change(it,{confidence:a.confidence===c?null:c});render();};seg.append(bt);});
+    ex.append(lb,seg);}
+  if(ex.childNodes.length)dk.append(ex);
+  var wantNote=s.type==="text"||(it.note!=null?it.note:DEF.note!==false);
+  if(wantNote){var ta=el("textarea","note"+(s.type==="text"?" big":""));ta.id="note";ta.rows=s.type==="text"?3:1;
+    ta.placeholder=s.type==="text"?(s.placeholder||"Write here…"):"Note (optional)";ta.setAttribute("aria-label",s.type==="text"?questionOf(it):"Note");
+    ta.value=a.note||"";ta.oninput=function(){change(it,{note:ta.value});paintProgress();};dk.append(ta);}
+  var nav=el("div","nav"),pv=el("button","btn","← Back"),nx=el("button","btn pri",cur===items.length-1?"Finish":"Next →");
+  pv.type=nx.type="button";pv.disabled=cur===0;pv.onclick=function(){go(cur-1,-1);};
+  nx.onclick=function(){if(cur===items.length-1)finish();else go(cur+1,1);};
+  var mid=el("span","grow");mid.append(el("span","hidek","Swipe or use ← → · "),document.createTextNode(answered(it)?"Answered":"Not answered yet"));
+  nav.append(pv,mid,nx);dk.append(nav);
+  card.append(dk);
+  if(dir)card.classList.add(dir>0?"in-r":"in-l");
+  paintProgress();paintList();
+}
+
+/* ---------------- actions ---------------- */
+var advT=null;
+function pick(i){
+  var it=items[cur],s=setOf(it),o=(s.options||[])[i];if(!o)return;
+  var a=ans(it),v;
+  if(s.type==="multi"){v=Array.isArray(a.value)?a.value.slice():[];var j=v.indexOf(o.value);if(j>=0)v.splice(j,1);else v.push(o.value);}
+  else v=a.value===o.value?null:o.value; /* tap the chosen option again to unselect */
+  change(it,{value:v});render();
+  var focus=document.querySelector('.opt[data-i="'+i+'"]');if(focus&&document.activeElement&&document.activeElement.classList.contains("opt"))focus.focus({preventScroll:true});
+  clearTimeout(advT);
+  if(S.auto&&s.type!=="multi"&&v!=null&&cur<items.length-1){var at=cur;advT=setTimeout(function(){if(cur===at)go(cur+1,1);},260);}
+}
+function toggleFlag(){var it=items[cur];change(it,{flag:!ans(it).flag});render();toast(ans(it).flag?"Flagged for later":"Flag removed");}
+function reveal(){var it=items[cur];if(!it.suggestion)return;revealed[it.key]=true;
+  var a=S.answers[it.key]||{};a.saw_suggestion=hasValue(a.value)?"after_answer":"before_answer";S.answers[it.key]=a;save();render();}
+function go(i,dir){if(i<0||i>=items.length)return;clearTimeout(advT);if(i!==cur)ctxOpen=false;cur=i;render(dir);
+  if(innerWidth<PHONE)scrollTo(0,0);else{var r=$("card").getBoundingClientRect();if(r.top<0)scrollTo(0,0);}
+  if(!S.rail||innerWidth<RAIL)closeList();}
+function finish(){var f=firstOpen();
+  if(f>=0){toast((items.length-countDone())+" not answered yet");go(f,1);}
+  else{toast("All "+items.length+" answered. Export from the Review menu.");}}
+function countDone(){return items.filter(answered).length;}
+
+/* ---------------- progress, menu, list ---------------- */
+function paintProgress(){var n=countDone(),fl=items.filter(function(it){return ans(it).flag;}).length;
+  $("prog").firstChild.style.width=(items.length?100*n/items.length:0)+"%";
+  $("prog").setAttribute("aria-valuemax",items.length);$("prog").setAttribute("aria-valuenow",n);
+  $("mcount").textContent=n+"/"+items.length;
+  var c=$("counts");c.replaceChildren();c.append(el("b","",String(n)),document.createTextNode(" of "+items.length+" answered"+(fl?" · ":"")));
+  if(fl)c.append(el("b","",String(fl)),document.createTextNode(" flagged"));}
+function menuOpen(){return !$("menu").hidden;}
+function closeMenu(){$("menu").hidden=true;$("menu-btn").setAttribute("aria-expanded","false");scrim();}
+function toggleMenu(){var o=!menuOpen();if(o)closeList(true);$("menu").hidden=!o;$("menu-btn").setAttribute("aria-expanded",String(o));scrim();
+  if(o)($("next")).focus({preventScroll:true});}
+function scrim(){var phone=innerWidth<PHONE;document.body.classList.toggle("mopen",menuOpen());$("scrim").hidden=!(!$("intro").hidden||(phone&&(menuOpen()||(!$("list").hidden&&!railOn()))));}
+$("menu-btn").onclick=toggleMenu;
+$("prev").onclick=function(){go(cur-1,-1);};$("next").onclick=function(){go(cur+1,1);};
+$("m-first").onclick=function(){closeMenu();var f=firstOpen();if(f<0)toast("Everything is answered");else go(f,1);};
+$("m-list").onclick=function(){closeMenu();openList();};
+$("m-intro").onclick=function(){closeMenu();openIntro();};
+function paintToggles(){$("m-auto").setAttribute("aria-pressed",String(!!S.auto));$("m-rail").setAttribute("aria-pressed",String(!!S.rail));
+  $("m-rail").hidden=innerWidth<RAIL;}
+$("m-auto").onclick=function(){S.auto=!S.auto;save();paintToggles();};
+$("m-rail").onclick=function(){S.rail=!S.rail;save();paintToggles();applyRail();};
+function railOn(){return S.rail&&innerWidth>=RAIL;}
+function applyRail(){document.body.classList.toggle("rail",railOn());if(railOn())$("list").hidden=false;else if(!listShown)$("list").hidden=true;
+  $("lclose").hidden=railOn();paintList();scrim();}
+var listShown=false;
+function openList(){listShown=true;$("list").hidden=false;paintList();scrim();var c=$("rows").querySelector(".cur");if(c){c.scrollIntoView({block:"center"});c.focus({preventScroll:true});}}
+function closeList(keep){listShown=false;if(!railOn())$("list").hidden=true;scrim();}
+$("lclose").onclick=function(){closeList();$("card").querySelector(".nav .pri").focus();};
+
+function labelsInUse(){var m={};items.forEach(function(it){var a=ans(it),s=setOf(it);if(!hasValue(a.value))return;
+  (Array.isArray(a.value)?a.value:[a.value]).forEach(function(v){var l=optLabel(s,v);m[l]=(m[l]||0)+1;});});return m;}
+function matches(it){var a=ans(it);
+  if(filter==="all")return true;if(filter==="open")return !answered(it);if(filter==="flag")return !!a.flag;if(filter==="done")return answered(it);
+  if(filter.indexOf("l:")===0){var s=setOf(it);if(!hasValue(a.value))return false;
+    return (Array.isArray(a.value)?a.value:[a.value]).some(function(v){return optLabel(s,v)===filter.slice(2);});}
+  return true;}
+function paintList(){if($("list").hidden)return;
+  var n=countDone(),fl=items.filter(function(it){return ans(it).flag;}).length;
+  $("lcount").textContent=n+" of "+items.length+" answered";
+  var chips=$("chips");chips.replaceChildren();
+  var defs=[["all","All",items.length],["open","Unanswered",items.length-n],["flag","Flagged",fl],["done","Answered",n]];
+  var lu=labelsInUse();Object.keys(lu).forEach(function(l){defs.push(["l:"+l,l,lu[l]]);});
+  if(filter.indexOf("l:")===0&&!lu[filter.slice(2)])filter="all";
+  defs.forEach(function(d){var c=el("button","chip");c.type="button";c.setAttribute("aria-pressed",String(filter===d[0]));
+    c.append(document.createTextNode(d[1]),el("span","n",String(d[2])));c.onclick=function(){filter=d[0];paintList();};chips.append(c);});
+  var ul=$("rows");ul.replaceChildren();var shown=0;
+  items.forEach(function(it,i){if(!matches(it))return;shown++;var a=ans(it),li=el("li"),r=el("button","row"+(i===cur?" cur":"")+(answered(it)?" done":""));r.type="button";
+    if(i===cur)r.setAttribute("aria-current","true");
+    r.append(el("span","i",String(i+1)));
+    r.append(el("span","s",it.fields&&it.fields.Claim?String(it.fields.Claim):String(it.text||it.title||it.key)));
+    var as=el("span","a");if(a.flag){var f=el("span","fl","⚑");f.title="Flagged";f.setAttribute("aria-label","flagged");as.append(f);}
+    var at=answerText(it);as.append(at?el("span","v",at):el("span","none","–"));r.append(as);
+    r.setAttribute("aria-label","Item "+(i+1)+(at?", "+at:", not answered")+(a.flag?", flagged":""));
+    r.onclick=function(){go(i,i>cur?1:-1);if(!railOn()){closeList();}};li.append(r);ul.append(li);});
+  if(!shown)ul.append(el("li","empty","Nothing matches this filter."));
+}
+
+/* ---------------- intro ---------------- */
+function openIntro(){var b=$("intro-b");b.replaceChildren();var ins=D.instructions||[];if(typeof ins==="string")ins=[ins];
+  ins.forEach(function(p){b.append(el("p","",p));});
+  var n=countDone(),f=firstOpen();$("intro-st").textContent=items.length+" items"+(n?" · "+n+" answered":"");
+  $("intro-go").textContent=n&&f>=0?"Resume at "+(f+1):n&&f<0?"Review answers":"Start";
+  $("intro").hidden=false;scrim();$("intro-go").focus();}
+function closeIntro(){$("intro").hidden=true;scrim();if(!S.intro){S.intro=true;save();}$("card").querySelector(".nav .pri").focus({preventScroll:true});}
+$("intro-go").onclick=closeIntro;
+$("scrim").onclick=function(){if(!$("intro").hidden)closeIntro();closeMenu();closeList();};
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target,typing=t&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT");
+  if(e.key==="Escape"){if(typing){t.blur();$("card").querySelector(".nav .pri").focus();e.preventDefault();return;}
+    if(!$("intro").hidden){closeIntro();return;}if(menuOpen()){closeMenu();$("menu-btn").focus();return;}if(listShown){closeList();return;}return;}
+  if(typing)return;
+  if(!$("intro").hidden){if(e.key==="Enter"){e.preventDefault();closeIntro();}return;}
+  var onBtn=t&&t.tagName==="BUTTON"&&!t.closest("#card .nav");
+  if(/^[1-9]$/.test(e.key)){pick(+e.key-1);e.preventDefault();return;}
+  switch(e.key){
+    case "ArrowRight":go(cur+1,1);e.preventDefault();break;
+    case "ArrowLeft":go(cur-1,-1);e.preventDefault();break;
+    case "Enter":if(onBtn)return;e.preventDefault();if(cur===items.length-1)finish();else go(cur+1,1);break;
+    case "n":var ta=$("note");if(ta){e.preventDefault();ta.focus();ta.scrollIntoView({block:"nearest"});}break;
+    case "u":undo();break;
+    case "f":toggleFlag();break;
+    case "s":reveal();break;
+    case "l":if(listShown||railOn()){if(railOn()){var c=$("rows").querySelector(".cur");if(c)c.focus();}else closeList();}else openList();break;
+    case "m":toggleMenu();break;
+    case "?":openIntro();break;
+  }
+});
+/* ---------------- swipe ---------------- */
+var tx=null,ty=0,tt=0;
+$("card").addEventListener("touchstart",function(e){if(e.touches.length!==1||e.target.closest("textarea"))return tx=null;
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now();},{passive:true});
+$("card").addEventListener("touchend",function(e){if(tx==null)return;var p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;tx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>1.8*Math.abs(dy)&&Date.now()-tt<800){if(dx<0)go(cur+1,1);else go(cur-1,-1);}},{passive:true});
+
+/* ---------------- theme (shared preference with doc-review) ---------------- */
+var mq=matchMedia("(prefers-color-scheme: dark)"),themePref="auto";try{themePref=localStorage.getItem("doc-review:theme")||"auto";}catch(e){}
+function applyTheme(){var t=themePref==="auto"?(mq.matches?"dark":"light"):themePref;document.documentElement.dataset.theme=t;
+  $("theme").title="Theme: "+themePref;$("theme").setAttribute("aria-label","Theme: "+themePref);}
+$("theme").onclick=function(){themePref={auto:"light",light:"dark",dark:"auto"}[themePref];try{localStorage.setItem("doc-review:theme",themePref);}catch(e){}applyTheme();};
+if(mq.addEventListener)mq.addEventListener("change",applyTheme);
+
+var tt2=null;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt2);tt2=setTimeout(function(){t.classList.remove("on");},1600);}
+addEventListener("resize",function(){paintToggles();applyRail();});
+
+/* ---------------- export, optional review server ---------------- */
+var server=null;
+function sync(t){$("sync").textContent=t;var cl="dot"+(/Not saved|unreachable/.test(t)?" warn":/Saved|Connected/.test(t)?" ok":"");$("sdot").className=cl;$("sdot2").className=cl;$("menu-btn").title="Review tools. "+t;}
+function exportJSON(){
+  var out={schema:"label-review-answers/1",page_id:D.id,page_schema:D.schema||"label-review/1",exported_at:new Date().toISOString(),
+    declarations:{option_sets:SETS,defaults:DEF},rows:[]};
+  if(D.source_sha256)out.source_sha256=D.source_sha256;
+  items.forEach(function(it){var a=ans(it),s=setOf(it);
+    out.rows.push({key:it.key,option_set:typeof it.options==="string"?it.options:(typeof DEF.options==="string"&&it.options==null?DEF.options:null),
+      type:s.type,answer:hasValue(a.value)?a.value:null,label:hasValue(a.value)?answerText(it):null,note:a.note||"",
+      flag:!!a.flag,confidence:a.confidence||null,saw_suggestion:a.saw_suggestion||null,answered:answered(it),answered_at:a.at||null});});
+  return out;
+}
+$("export").onclick=function(){
+  var blob=new Blob([JSON.stringify(exportJSON(),null,2)],{type:"application/json"});
+  var u=URL.createObjectURL(blob),l=el("a");l.href=u;l.download=D.id+"-answers.json";document.body.append(l);l.click();l.remove();
+  setTimeout(function(){URL.revokeObjectURL(u);},1000);
+};
+var pt=null,busy=false,again=false;
+function push(){clearTimeout(pt);pt=setTimeout(function(){
+  if(busy){again=true;return;}busy=true;
+  fetch("/api/submit/"+encodeURIComponent(server),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(exportJSON())})
+  .then(function(r){if(!r.ok)throw 0;sync("Saved to server "+new Date().toTimeString().slice(0,5));})
+  .catch(function(){sync("Saved in this browser (server unreachable)");})
+  .then(function(){busy=false;if(again){again=false;push();}});},900);}
+function detectServer(){
+  if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
+  var m=/^\/p\/([A-Za-z0-9._-]+)\/?$/.exec(location.pathname),pid=m?m[1]:D.id;
+  fetch("/api/answers/"+encodeURIComponent(pid),{cache:"no-store"}).then(function(r){
+    if(r.status===204){server=pid;sync("Connected to review server");return;}
+    if(!r.ok||!/json/.test(r.headers.get("Content-Type")||""))return;
+    return r.json().then(function(j){server=pid;
+      (j&&Array.isArray(j.rows)?j.rows:[]).forEach(function(row){var it=byKey[row.key];if(!it)return;var mine=S.answers[row.key];
+        if(mine&&mine.at&&row.answered_at&&row.answered_at<=mine.at)return;
+        if(!hasValue(row.answer)&&!row.note&&!row.flag)return;
+        var a={at:row.answered_at||undefined};if(hasValue(row.answer))a.value=row.answer;if(row.note)a.note=row.note;if(row.flag)a.flag=true;
+        if(row.confidence)a.confidence=row.confidence;if(row.saw_suggestion)a.saw_suggestion=row.saw_suggestion;S.answers[row.key]=a;});
+      try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}
+      render();sync("Connected to review server");});
+  }).catch(function(){});
+}
+
+/* ---------------- boot: resume at the first unanswered item ---------------- */
+applyTheme();paintToggles();
+var f0=firstOpen();cur=f0<0?0:f0;
+var h=/^#(?:item=)?(.+)$/.exec(location.hash);if(h&&byKey[decodeURIComponent(h[1])])cur=byKey[decodeURIComponent(h[1])]._i;
+applyRail();render();sync("Saved in this browser");
+if(!S.intro&&(D.instructions||[]).length)openIntro();
+detectServer();
+window.__labels={go:go,state:S,exportJSON:exportJSON,cur:function(){return cur;}};
+}
+})();
+</script>
+</body>
+</html>

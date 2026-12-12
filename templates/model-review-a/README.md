@@ -8,14 +8,13 @@ behind a link. The top bar holds no controls. No build step, no framework.
 ```
 model-review.css    viewer: tokens (light + dark), top bar, side panels / phone sheets, controls, results primitives
 model-review.js     createReview(config): shell, three.js + orbit controls, picking, legend, help, theme
-model-report.css    report page: paper column, Source Serif 4 body, Inter UI, numbered sections and figures
 index.html          viewer demo with a procedural model (bolted flange)
-report-example.html report page demo; copy its structure for a project report
+report-example.html report page demo; uses the shared report template in ../report/ (report.css, report.js)
 ```
 
 ## Quick start
 
-1. Copy `model-review.css`, `model-review.js` and `model-report.css` next to your pages (for example
+1. Copy `model-review.css`, `model-review.js`, `../report/report.css` and `../report/report.js` next to your pages (for example
    into `review/style-a/`) so they work on their own.
 2. Viewer page: add the stylesheet and an importmap (keep the same three.js version across pages):
 
@@ -41,8 +40,8 @@ const gltf = await ctx.loadGLTF("model.glb");   // progress bar on the stage; er
 ctx.scene.add(gltf.scene); ctx.fit(); ctx.progress(null);
 ```
 
-4. Report page: copy `report-example.html`, link `model-report.css`, and fill in numbered sections,
-   numbered figures with captions, tables, and downloads at the end. It links back to the viewer.
+4. Report page: use the report template in `../report/` (its README documents every block; its
+   `mkreport.py` turns Markdown into a page). `report-example.html` is a short report for this viewer.
 
 ## Config
 

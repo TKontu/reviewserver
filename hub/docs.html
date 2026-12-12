@@ -53,6 +53,8 @@ my-server --host 0.0.0.0 --port $PORT              # on the devbox
 <tr><th>Review of</th><th>Template</th><th>Example</th></tr>
 <tr><td>A document or text (paper in the centre, metadata bubbles left, questions and decisions right)</td><td><code>/work/reviewserver/templates/doc-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/doc-review/">doc-review</a></td></tr>
 <tr><td>A 3D model or simulated system (settings panel left, results panel right, report on its own page)</td><td><code>/work/reviewserver/templates/model-review-a/</code><br><code>createReview(config)</code></td><td><a href="https://review-templates.__DOMAIN__/model-review-a/">model-review-a</a></td></tr>
+<tr><td>A study, analysis or technical report (numbered sections, figures, tables; also the report page behind a 3D viewer)</td><td><code>/work/reviewserver/templates/report/</code><br>semantic HTML + <code>report.js</code>, or <code>mkreport.py</code> from Markdown</td><td><a href="https://review-templates.__DOMAIN__/report/">report</a></td></tr>
+<tr><td>Many short items to label or decide (one card at a time, tap or number keys, export)</td><td><code>/work/reviewserver/templates/label-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/label-review/">label-review</a></td></tr>
 </table>
 
 <h2>CLI reference</h2>

@@ -1,29 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bolted flange · report</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="model-report.css">
-</head><body>
-<header id="bar"><div class="in"><div class="ttl"><h1>Bolted flange</h1><p class="sub">Report and technical overview</p></div>
-<div class="acts"><a class="ib" href="index.html" title="Back to the 3D view"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="t">3D view</span></a>
-<button class="ib" id="theme" aria-label="Toggle theme" title="Light / dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button></div></div></header>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolted flange · report</title>
+<link rel="icon" href="data:,">
+<!-- Report page for the viewer in index.html. Uses the shared report template (../report/).
+     In a project, copy report.css and report.js next to the page and link them locally. See ../report/README.md. -->
+<link rel="stylesheet" href="../report/report.css">
+</head>
+<body>
+<header id="bar"><div class="in">
+  <div class="ttl"><h1>Bolted flange</h1><p class="sub">Report and technical overview</p></div>
+  <div class="acts">
+    <a class="ib" href="index.html" title="Back to the 3D view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="t">3D view</span></a>
+    <button class="ib" id="toc-btn" type="button" title="Contents (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="t">Contents</span></button>
+    <button class="ib" id="theme" type="button" aria-label="Theme: auto" title="Theme: auto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </div>
+  <div id="progress"></div>
+</div></header>
 <main class="paper doc">
-<h1 class="dtitle">Bolted flange under overload: bolts on the loaded side reach 95 % utilisation; the joint stays closed to ×1.6</h1>
-<p class="dmeta">Template example · numbers are illustrative · <a href="index.html">open the interactive 3D view</a></p>
-<ol class="toc"><li><a href="#s1">Summary</a></li><li><a href="#s2">Key results</a></li><li><a href="#s3">Inputs and assumptions</a></li><li><a href="#s4">Decisions</a></li><li><a href="#s5">Downloads</a></li></ol>
-<section id="s1"><h2><span class="n">1</span>Summary</h2>
-<div class="kpi"><div>Max utilisation<b>95 %</b>bolt 1, design load</div><div>Joint opening<b>×1.6</b>load factor</div><div>Thread shear<b>38 %</b>of capacity</div></div>
-<p>The report page holds everything that is read rather than operated: findings in prose, figures, tables, assumptions, decisions and downloads. Live values stay in the viewer.</p></section>
-<section id="s2"><h2><span class="n">2</span>Key results</h2><p>Bolts on the loaded side carry most of the preload change.</p>
-<figure id="fig1"><svg viewBox="0 0 640 240" style="width:100%;background:#fff;border:1px solid var(--rule)"><path d="M20 200 C120 40 200 40 320 200 S520 200 620 200" fill="none" stroke="#0b5cad" stroke-width="2"/></svg>
-<figcaption><b>Figure 1.</b> Utilisation around the bolt circle (illustrative).</figcaption></figure></section>
-<section id="s3"><h2><span class="n">3</span>Inputs and assumptions</h2><div class="tw"><table><tr><th>Item</th><th>Value</th><th>Basis</th></tr>
-<tr><td>Bolts</td><td class="n">8 × M16</td><td>Drawing</td></tr><tr><td>Preload</td><td class="n">42 kN</td><td class="un">Assumed</td></tr></table></div></section>
-<section id="s4"><h2><span class="n">4</span>Decisions</h2><p class="callout">Open: is M16 enough at ×1.5 overload?</p></section>
-<section id="s5"><h2><span class="n">5</span>Downloads</h2><ul class="dl"><li><a href="#">results.json</a> <span>per-bolt results</span></li><li><a href="#">model.glb</a> <span>3D model</span></li></ul></section>
+<header class="titleblock">
+  <p class="kicker">Template example · numbers are illustrative</p>
+  <h1>Bolted flange under overload: bolts on the loaded side reach 95 % utilisation; the joint stays closed to ×1.6</h1>
+  <dl><div><dt>Status</dt><dd><span class="chip warn">Open question</span></dd></div><div><dt>Viewer</dt><dd><a href="index.html">interactive 3D view</a></dd></div></dl>
+</header>
+<section class="abstract" data-nonum><h2>Summary</h2>
+  <p>The report page holds everything that is read rather than operated: findings in prose, figures, tables, assumptions, decisions and downloads. Live values stay in the viewer.</p></section>
+<div class="kpis">
+  <div class="kpi warn"><span class="l">Max utilisation</span><span class="v">95<span class="u">%</span></span>bolt 1, design load</div>
+  <div class="kpi pass"><span class="l">Joint opening</span><span class="v">×1.6</span>load factor</div>
+  <div class="kpi pass"><span class="l">Thread shear</span><span class="v">38<span class="u">%</span></span>of capacity</div>
+</div>
+<section id="sec-results"><h2>Key results</h2>
+  <p>Bolts on the loaded side carry most of the preload change (<a href="#fig-util"></a>).</p>
+  <figure id="fig-util"><svg class="plot" viewBox="0 0 640 240" role="img" aria-label="Utilisation curve"><path d="M20 200 C120 40 200 40 320 200 S520 200 620 200" fill="none" stroke="#0b5cad" stroke-width="2"/></svg>
+    <figcaption>Utilisation around the bolt circle (illustrative).</figcaption></figure>
+</section>
+<section id="sec-inputs"><h2>Inputs and assumptions</h2>
+  <div class="tw"><table id="tab-inputs"><caption>Inputs.</caption>
+    <thead><tr><th>Item</th><th class="n">Value</th><th>Basis</th></tr></thead>
+    <tbody><tr><td>Bolts</td><td class="n">8 × M16</td><td>Drawing</td></tr>
+      <tr><td>Preload</td><td class="n">42 kN</td><td><span class="chip warn">Assumed</span></td></tr></tbody></table></div>
+</section>
+<section id="sec-decisions"><h2>Decisions</h2>
+  <div class="callout warning"><span class="ct">Open</span><p>Is M16 enough at ×1.5 overload?</p></div></section>
+<section id="sec-downloads"><h2>Downloads</h2>
+  <ul class="downloads"><li><a href="#" download>results.json</a><span class="d">per-bolt results</span></li><li><a href="#" download>model.glb</a><span class="d">3D model</span></li></ul></section>
 <p class="back"><a href="index.html">← Back to the 3D view</a></p>
 </main>
-<script>
-const r=document.documentElement,k="mr.theme",t=localStorage.getItem(k)||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=t;
-document.getElementById("theme").onclick=()=>{const n=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=n;localStorage.setItem(k,n);};
-</script>
-</body></html>
+<script src="../report/report.js"></script>
+</body>
+</html>
