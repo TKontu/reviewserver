@@ -674,18 +674,20 @@ function push(){clearTimeout(pt);pt=setTimeout(function(){
   .then(function(r){if(!r.ok)throw 0;sync("Saved to server "+new Date().toTimeString().slice(0,5));})
   .catch(function(){sync("Saved in this browser (server unreachable)");})
   .then(function(){busy=false;if(again){again=false;push();}});},900);}
+/* Answers given before the server check returned were only kept locally; send them now (a submit carries the full set, so repeating it is harmless). */
+function flushLocal(){if(server&&Object.keys(state.answers).length)push();}
 function detectServer(){
   if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   var m=/^\/p\/([A-Za-z0-9._-]+)\/?$/.exec(location.pathname),pid=m?m[1]:D.id;
   fetch("/api/answers/"+encodeURIComponent(pid),{cache:"no-store"}).then(function(r){
-    if(r.status===204){server=pid;sync("Connected to review server");return;}
+    if(r.status===204){server=pid;sync("Connected to review server");flushLocal();return;}
     if(!r.ok||!/json/.test(r.headers.get("Content-Type")||""))return;
     return r.json().then(function(j){server=pid;
       if(j&&j.doc_id===D.id&&j.answers){var n=0;Object.keys(j.answers).forEach(function(k){var v=j.answers[k];
         var mine=state.answers[k];if(!mine||(v.at&&mine.at&&v.at>mine.at)){if(v.choice||v.note){state.answers[k]={choice:v.choice||undefined,note:v.note||undefined,at:v.at};n++;}}});
         try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}
         paint();layout();}
-      sync("Connected to review server");});
+      sync("Connected to review server");flushLocal();});
   }).catch(function(){});
 }
 
