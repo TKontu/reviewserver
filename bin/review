@@ -7,6 +7,7 @@
 #   review ls                     everything registered
 #   review url  NAME              print the URL
 #   review port                   suggest a free app port (8800-8899) not claimed by another app
+#   review prune                  remove entries whose folder is gone (also runs quietly on every command)
 #
 # One file per name under /work/reviewserver/{sites,apps}, written atomically: parallel projects and
 # agents never edit a shared file. The hub picks changes up within ~3 s.
@@ -38,6 +39,19 @@ claim() { # refuse to take over a name that already points elsewhere, unless --f
 	local cur; cur=$(owner_of "$1")
 	[[ -z $cur || $cur == "$2" || $force == 1 ]] || die "'$1' is already registered ($cur). Pick another name, or --force to replace it."
 }
+
+prune() { # remove static links whose folder is gone; links younger than 1 h are left alone
+	local quiet=${1:-} now d n=0; now=$(date +%s)
+	for d in "$SITES"/*; do
+		[[ -L $d && ! -e $d ]] || continue
+		(( now - $(stat -c %Y "$d") < 3600 )) && continue
+		local t; t=$(readlink "$d")
+		rm -f "$d" && n=$((n + 1)) && [[ -z $quiet ]] && echo "pruned ${d##*/} -> $t"
+	done
+	[[ -z $quiet ]] && echo "pruned $n"
+	return 0
+}
+[[ ${1:-} == prune ]] || prune quiet
 
 case ${1:-} in
 link)
@@ -89,8 +103,11 @@ port)
 	for p in $(seq 8800 8899); do grep -qx "$p" <<<"$used" || { echo "$p"; exit 0; }; done
 	die "no free port in 8800-8899"
 	;;
+prune)
+	prune
+	;;
 *)
-	sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
 	[[ -z ${1:-} || $1 == -h || $1 == --help || $1 == help ]] || exit 1
 	;;
 esac

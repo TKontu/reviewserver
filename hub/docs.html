@@ -57,6 +57,11 @@ my-server --host 0.0.0.0 --port $PORT              # on the devbox
 <tr><td>Many short items to label or decide (one card at a time, tap or number keys, export)</td><td><code>/work/reviewserver/templates/label-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/label-review/">label-review</a></td></tr>
 </table>
 
+<h2>Cleaning up</h2>
+<p>When you delete a worktree or finish with a review site, run <code>review rm NAME</code> in the same step. Prefer one stable name per project (re-link it to the current worktree) over a new name per task.
+Entries whose folder is gone are removed automatically after an hour (<code>review prune</code>, which also runs on every <code>review</code> command), and the index never lists them.
+Sites named <code>&lt;project&gt;-&lt;suffix&gt;</code> are grouped under <code>&lt;project&gt;</code>; projects idle for over 14 days move to "Older".</p>
+
 <h2>CLI reference</h2>
 <table>
 <tr><th>Command</th><th>Effect</th></tr>
@@ -66,6 +71,7 @@ my-server --host 0.0.0.0 --port $PORT              # on the devbox
 <tr><td><code>review ls</code></td><td>list everything registered</td></tr>
 <tr><td><code>review url NAME</code></td><td>print the URL</td></tr>
 <tr><td><code>review port</code></td><td>print a free app port</td></tr>
+<tr><td><code>review prune</code></td><td>remove entries whose folder is gone</td></tr>
 <tr><td><code>--force</code></td><td>replace a name that's already registered (only on purpose)</td></tr>
 </table>
 
