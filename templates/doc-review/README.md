@@ -87,7 +87,7 @@ Both fields are optional and backward compatible. A page without them renders ex
 - **Rules:** up to 12 categories are supported; beyond that, group them. Colour is never the only cue:
   the kind keeps its underline and glyph, and the category keeps its number and label. A legend lives in
   a hideable strip under the top line, never on the paper.
-- Example: `example-categories.html` (10 categories). It is the same template with different data.
+- Examples: `example-categories.html` (10 categories), `example-dense.html` (150 one-sentence questions with nine options: the layout stress test). It is the same template with different data.
 
 ### Answers
 
@@ -111,14 +111,20 @@ local-only. That 404 is the only console noise.
 
 - Top line: title, meta, theme toggle, Review menu (see design rules).
 - Desktop (≥1241 px): left margin | paper | right margin. Each bubble's top is level with its passage.
-  Bubbles stack and are pushed down when they would collide. The selected bubble sits exactly level
-  with its passage; the bubbles above move up and those below move down.
+  Bubbles stack and are pushed down when they would collide, keeping text order.
+- **The selected bubble always sits exactly level with its passage**, however many bubbles there are.
+  The others give way above and below it. Those that no longer fit between it and the top or bottom of
+  the paper fold into a "+N earlier" / "+N later" stub; clicking the stub opens the nearest folded item.
+  The active bubble is never moved to make room.
+- **Dense mode** switches on by itself when the bubbles of a column need more than about 1.15× the
+  paper's height. Unselected bubbles then fold to one line: glyph, title and status, plus the chosen
+  answer if there is one. Pages that fit look exactly as before.
 - Mid width (761–1240 px): one right column. Left-side items stay in it with a dashed, transparent look.
 - Phone (≤760 px): no margins. Tapping a highlight opens a bottom sheet with every item on that text,
   plus previous/next and Close. No horizontal scroll.
 - Hovering a highlight draws a dashed connector and outlines its bubbles. Selecting one draws a solid
   connector in the focus colour.
-- Keys: `j`/`n` next, `k`/`p` previous, `Enter` on a highlight opens it and focuses the first choice,
+- Keys: `j`/`n` next, `k`/`p` previous, `1`–`9` choose an option of the open item (they only set; pressing the chosen number again or holding the key changes nothing; clearing is a click on the chosen option; in the note field the keys type normally), `Enter` on a highlight opens it and focuses the first choice,
   `Esc` closes. Highlights are in the tab order. `l` shows or hides the category strip, `m` opens the Review menu (filters, Export, shortcuts). Arrow keys step through items while the menu is open.
 - Print: paper only. Highlights get superscript numbers, and all items are listed as numbered notes,
   with status, choice and reviewer note.
