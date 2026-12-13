@@ -70,9 +70,14 @@ Both fields are optional and backward compatible. A page without them renders ex
   and glyph. The margin note gets a category-coloured left edge and a small label "`n · Label`".
   The number matches the legend, so the category can still be read when the tints are hard to tell
   apart.
-- **Legend:** shown only when `categories` exists, as one wrapping line of swatches with "n Label count"
-  under the title block on the paper, and again in the Review menu under "Categories". Clicking either
-  toggles that category; hidden categories dim their highlights and hide their notes.
+- **Legend:** shown only when `categories` exists, in a slim sticky strip (34 px) directly under the top
+  line, as part of the page tools. It holds one row of swatches, "n Label count", and scrolls sideways
+  with faded edges instead of wrapping. Clicking a swatch toggles that category: its highlights dim
+  and its notes hide. "Show all" appears only while something is filtered. The × hides the strip
+  completely. It comes back from the legend icon in the top line (next to the theme toggle, present
+  only with categories), from the Review menu, or with the `l` key. The shown or hidden state is stored
+  in `localStorage["doc-review:legend"]`; the strip is shown by default, on phones too. The same
+  filters are in the Review menu under "Categories".
 - **Default palette** (when `color` is missing, assigned in order and repeating after 12): Paul Tol
   "muted" (rose, indigo, sand, green, cyan, wine, teal, olive, purple), plus orange `#EE7733` and blue
   `#0077BB` from Tol "vibrant", plus grey. Each entry is `[fill base, accent light, accent dark]`
@@ -80,8 +85,8 @@ Both fields are optional and backward compatible. A page without them renders ex
   in dark; accents are darkened for light and lightened for dark, so edges stay readable.
 - **Unknown key:** an annotation's unknown `category` gets the normal neutral look and a console warning.
 - **Rules:** up to 12 categories are supported; beyond that, group them. Colour is never the only cue:
-  the kind keeps its underline and glyph, and the category keeps its number and label. The legend lives
-  on the paper and in the menu, never in the top bar.
+  the kind keeps its underline and glyph, and the category keeps its number and label. A legend lives in
+  a hideable strip under the top line, never on the paper.
 - Example: `example-categories.html` (10 categories). It is the same template with different data.
 
 ### Answers
@@ -114,7 +119,7 @@ local-only. That 404 is the only console noise.
 - Hovering a highlight draws a dashed connector and outlines its bubbles. Selecting one draws a solid
   connector in the focus colour.
 - Keys: `j`/`n` next, `k`/`p` previous, `Enter` on a highlight opens it and focuses the first choice,
-  `Esc` closes. Highlights are in the tab order. `m` opens the Review menu (filters, Export, shortcuts). Arrow keys step through items while the menu is open.
+  `Esc` closes. Highlights are in the tab order. `l` shows or hides the category strip, `m` opens the Review menu (filters, Export, shortcuts). Arrow keys step through items while the menu is open.
 - Print: paper only. Highlights get superscript numbers, and all items are listed as numbered notes,
   with status, choice and reviewer note.
 
@@ -144,7 +149,7 @@ local-only. That 404 is the only console noise.
 
 - Don't add legends, explanation banners, score panels or "how good are these?" boxes above the text.
   If a page needs a caveat, put it in `subtitle` or `meta`.
-- Don't add category chips to the top bar; the legend goes on the paper and in the Review menu.
+- Don't put a legend on the paper. The paper holds only document content; the legend lives in the hideable strip under the top line (and in the Review menu).
 - Don't add a second navigation list in a sidebar. Prev/next and the margin are the navigation.
 - Don't stack several colour bands on one passage or mark whole paragraphs with side bars. Highlight
   only the passage an item is about.

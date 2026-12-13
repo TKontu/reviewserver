@@ -131,12 +131,22 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--cl);box-shadow:inset 0 0 0 1.5px var(--al);flex:none}
 :root[data-theme=dark] .sw{background:var(--cd);box-shadow:inset 0 0 0 1.5px var(--ad)}
 .catl{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-3);margin:0 0 3px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 6px;margin:-22px 0 30px;font:12.5px/1.3 var(--sans)}
-.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:999px;padding:3px 9px 3px 7px;cursor:pointer;color:var(--ink-2);min-height:28px}
-.lg:hover{border-color:var(--rule)}
+.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:999px;padding:2px 8px 2px 6px;cursor:pointer;color:var(--ink-2);white-space:nowrap;flex:none;min-height:26px;font-size:12.5px}
+.lg:hover{background:var(--hover)}
 .lg .n{color:var(--ink-3);font-variant-numeric:tabular-nums}
 .lg[aria-pressed=false]{opacity:.45}.lg[aria-pressed=false] .t{text-decoration:line-through}
-@media print{.legend{margin:-10pt 0 14pt}.lg .n{display:none}}
+/* category strip: a hideable tool row under the top line, never on the paper */
+#catstrip{display:flex;align-items:center;gap:4px;height:34px;padding:0 6px 0 10px;border-top:1px solid var(--chrome-line);font:12.5px/1.3 var(--sans);color:var(--ink-3)}
+#catstrip[hidden]{display:none}
+#legend{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 20px),transparent);padding:0 12px}
+#legend::-webkit-scrollbar{display:none}
+#cs-reset{flex:none;border:0;background:transparent;color:var(--focus);cursor:pointer;font-size:12.5px;padding:4px 6px;border-radius:6px}
+#cs-reset:hover{background:var(--hover)}
+#catstrip .ib{min-height:28px;padding:4px 6px;color:var(--ink-3)}
+#cat-btn[aria-pressed=true]{color:var(--ink)}
+.ib[hidden],#cs-reset[hidden]{display:none}
+@media print{#catstrip{display:none!important}}
 .hl:focus-visible{outline-offset:1px}
 
 /* ---------- bubbles ---------- */
@@ -234,13 +244,14 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 <header id="bar"><div class="in">
   <div class="ttl"><h1 id="title">Document review</h1><p class="sub" id="sub"></p></div>
   <div class="acts">
+    <button class="ib" id="cat-btn" type="button" hidden aria-pressed="true" aria-controls="catstrip" title="Category legend (l)" aria-label="Category legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1"/><rect x="4" y="14" width="5" height="5" rx="1"/><path d="M12 7.5h8M12 16.5h8"/></svg></button>
     <button class="ib" id="theme" type="button" aria-label="Theme: auto" title="Theme: auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
     <button class="ib" id="menu-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="dot" id="sdot" aria-hidden="true"></span>Review <span class="mc" id="mcount"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
   <div id="menu" role="dialog" aria-label="Review tools" hidden>
     <div class="mcounts" id="counts" aria-live="polite"></div>
     <div class="mnav"><button class="mrow" id="prev" type="button" aria-label="Previous item">↑ Previous</button><button class="mrow" id="next" type="button" aria-label="Next item">Next ↓</button></div>
-    <div id="catsec" hidden><hr class="msep"><div class="mh">Categories</div><div id="catfilters" role="group" aria-label="Show categories"></div></div>
+    <div id="catsec" hidden><hr class="msep"><div class="mh">Categories</div><button class="mrow" id="cs-menu" type="button" aria-pressed="true"><span class="lab">Show the category legend</span><span class="n">l</span></button><div id="catfilters" role="group" aria-label="Show categories"></div></div>
     <hr class="msep"><div class="mh">Show</div>
     <div id="filters" role="group" aria-label="Show kinds"></div>
     <hr class="msep">
@@ -248,9 +259,11 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
     <div class="sync" role="status"><span class="dot" id="sdot2"></span><span id="sync"></span></div>
     <div class="keys-sec"><hr class="msep"><div class="mh">Keys</div>
     <div class="keys"><span><kbd>j</kbd> <kbd>↓</kbd></span><span>Next item</span><span><kbd>k</kbd> <kbd>↑</kbd></span><span>Previous item</span>
-      <span><kbd>Enter</kbd></span><span>Open the focused highlight</span><span><kbd>Esc</kbd></span><span>Close / deselect</span><span><kbd>m</kbd></span><span>This menu</span></div></div>
+      <span><kbd>Enter</kbd></span><span>Open the focused highlight</span><span><kbd>Esc</kbd></span><span>Close / deselect</span><span><kbd>l</kbd></span><span>Category legend</span><span><kbd>m</kbd></span><span>This menu</span></div></div>
   </div>
-</div></header>
+</div>
+<div id="catstrip" hidden><div id="legend" role="group" aria-label="Categories (click to show or hide)"></div><button id="cs-reset" type="button" hidden>Show all</button><button class="ib" id="cs-hide" type="button" title="Hide the category legend (l)" aria-label="Hide the category legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:15px;height:15px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+</header>
 
 <main id="stage">
   <aside id="left" aria-label="Sources and metadata"></aside>
@@ -416,7 +429,7 @@ var doc=$("doc");
 doc.append(el("h1","dtitle",D.title));
 if(D.subtitle)doc.append(el("p","dsub",D.subtitle));
 if(D.meta){var mp=el("p","dmeta");mp.textContent=Object.keys(D.meta).map(function(k){return k+": "+D.meta[k];}).join("  ·  ");doc.append(mp);}
-var legend=null;if(cats.length){legend=el("div","legend");legend.setAttribute("role","group");legend.setAttribute("aria-label","Categories (click to show or hide)");doc.append(legend);}
+var legend=$("legend");
 
 /* resolve each annotation to [start,end) in its block */
 var anchors={};
@@ -542,7 +555,7 @@ var present=[];ann.forEach(function(a){var k=isMeta(a)?"meta":kindOf(a);if(prese
 
 /* ---------------- category legend and filter ---------------- */
 var catBtns={};
-function syncCat(){Object.keys(catBtns).forEach(function(k){catBtns[k].forEach(function(b){b.setAttribute("aria-pressed",String(!hiddenCat[k]));});});}
+function syncCat(){$("cs-reset").hidden=!Object.keys(hiddenCat).some(function(k){return hiddenCat[k];});Object.keys(catBtns).forEach(function(k){catBtns[k].forEach(function(b){b.setAttribute("aria-pressed",String(!hiddenCat[k]));});});}
 cats.forEach(function(c){
   var n=ann.filter(function(a){return catOf(a)===c;}).length;catBtns[c.key]=[];
   [[legend,"lg"],[$("catfilters"),"mrow"]].forEach(function(t){
@@ -553,7 +566,14 @@ cats.forEach(function(c){
       if(active&&off(byId[active]))select(null);paint();layout();};
     t[0].append(b);catBtns[c.key].push(b);});
 });
-if(cats.length)$("catsec").hidden=false;
+if(cats.length){$("catsec").hidden=false;$("cat-btn").hidden=false;}
+var stripOn=true;try{stripOn=localStorage.getItem("doc-review:legend")!=="hidden";}catch(e){}
+function setStrip(on){stripOn=on;if(!cats.length)return;$("catstrip").hidden=!on;$("cat-btn").setAttribute("aria-pressed",String(on));
+  $("cs-menu").setAttribute("aria-pressed",String(on));try{localStorage.setItem("doc-review:legend",on?"shown":"hidden");}catch(e){}layout();}
+setStrip(stripOn);
+$("cat-btn").onclick=function(){setStrip(!stripOn);};$("cs-hide").onclick=function(){setStrip(false);$("cat-btn").focus();};
+$("cs-menu").onclick=function(ev){ev.stopPropagation();setStrip(!stripOn);};
+$("cs-reset").onclick=function(){hiddenCat={};syncCat();paint();layout();};
 
 /* ---------------- selection and linking ---------------- */
 function peers(id){ /* annotations that share any highlighted text with id */
@@ -599,6 +619,7 @@ document.addEventListener("keydown",function(ev){
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
   if(ev.key==="j"||ev.key==="n"||ev.key==="ArrowDown"&&menuOpen()){ev.preventDefault();step(1);}else if(ev.key==="k"||ev.key==="p"||ev.key==="ArrowUp"&&menuOpen()){ev.preventDefault();step(-1);}
   else if(ev.key==="m"){toggleMenu();}
+  else if(ev.key==="l"&&cats.length){setStrip(!stripOn);}
   else if(ev.key==="Escape"&&menuOpen()){closeMenu();$("menu-btn").focus();}
   else if(ev.key==="Escape"){if(active){var h=hlsOf[active][0];select(null);closeSheet();h.focus({preventScroll:true});}}
 });
