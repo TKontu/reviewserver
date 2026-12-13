@@ -54,6 +54,36 @@ file per project. If the template needs a feature, change it here so that every 
 Several annotations may cover the same or overlapping text. The text is split at every anchor boundary,
 and a click on shared text cycles through the items on it.
 
+### Optional categories (sentence roles, groups)
+
+Both fields are optional and backward compatible. A page without them renders exactly as before.
+
+```jsonc
+"categories": [                         // top level, ordered: the order gives the index number and palette slot
+  {"key": "explain", "label": "Explain"},
+  {"key": "report",  "label": "Report", "color": "#0077BB"}   // color optional: one hex, used for fill and accent
+],
+"annotations": [ {"id": "a1", "category": "explain", ...} ]  // annotation field, any side or kind
+```
+
+- **Rendering:** the highlight fill takes the category tint, while the kind keeps its underline style
+  and glyph. The margin note gets a category-coloured left edge and a small label "`n · Label`".
+  The number matches the legend, so the category can still be read when the tints are hard to tell
+  apart.
+- **Legend:** shown only when `categories` exists, as one wrapping line of swatches with "n Label count"
+  under the title block on the paper, and again in the Review menu under "Categories". Clicking either
+  toggles that category; hidden categories dim their highlights and hide their notes.
+- **Default palette** (when `color` is missing, assigned in order and repeating after 12): Paul Tol
+  "muted" (rose, indigo, sand, green, cyan, wine, teal, olive, purple), plus orange `#EE7733` and blue
+  `#0077BB` from Tol "vibrant", plus grey. Each entry is `[fill base, accent light, accent dark]`
+  (`PALETTE` in the script). Fills are `color-mix(base 30 %)` in light and `color-mix(accent-dark 30 %)`
+  in dark; accents are darkened for light and lightened for dark, so edges stay readable.
+- **Unknown key:** an annotation's unknown `category` gets the normal neutral look and a console warning.
+- **Rules:** up to 12 categories are supported; beyond that, group them. Colour is never the only cue:
+  the kind keeps its underline and glyph, and the category keeps its number and label. The legend lives
+  on the paper and in the menu, never in the top bar.
+- Example: `example-categories.html` (10 categories). It is the same template with different data.
+
 ### Answers
 
 Answers are kept in `localStorage["doc-review:<id>"]`. **Export** downloads:
@@ -114,6 +144,7 @@ local-only. That 404 is the only console noise.
 
 - Don't add legends, explanation banners, score panels or "how good are these?" boxes above the text.
   If a page needs a caveat, put it in `subtitle` or `meta`.
+- Don't add category chips to the top bar; the legend goes on the paper and in the Review menu.
 - Don't add a second navigation list in a sidebar. Prev/next and the margin are the navigation.
 - Don't stack several colour bands on one passage or mark whole paragraphs with side bars. Highlight
   only the passage an item is about.
