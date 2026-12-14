@@ -159,6 +159,26 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 #right .bub.on{transform:translateX(-10px)}
 .bub.peer:not(.on){box-shadow:0 0 0 1px var(--ink-3)}
 .bub.hidden,.bub.folded{display:none}
+.opt .oh{display:none}
+/* option hint: a small tooltip on hover or keyboard focus; takes no space */
+/* anchored to the option group, never over another option: it sits just above the group */
+.opts.hinted{position:relative}
+.opts.hinted .opt .oh{position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:100%;
+  background:var(--ink);color:var(--paper);font-size:12px;line-height:1.35;padding:5px 8px;border-radius:6px;z-index:12;pointer-events:none;text-align:left;white-space:normal}
+.opts.hinted .opt:hover .oh,.opts.hinted .opt:focus-visible .oh{display:block}
+button.g.help{border:0;padding:0;cursor:help;font:700 11px/1 var(--sans)}
+button.g.help:hover{filter:brightness(1.12)}
+.helppop{position:absolute;left:6px;right:6px;top:30px;z-index:12;background:var(--paper);border:1px solid var(--chrome-line);border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);padding:8px 4px 4px;cursor:default}
+.helppop[hidden]{display:none}
+.sub2{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px}
+.om{margin:0 8px 6px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+.om dt{font-weight:600;color:var(--ink)}.om dd{margin:0;color:var(--ink-2)}
+#omsec{max-height:40vh;overflow:auto}
+#sheet .opts.hinted{flex-direction:column;gap:4px}
+#sheet .opts.hinted .opt{text-align:left;padding:6px 10px;min-height:44px}
+#sheet .opts.hinted .opt .oh{display:block;position:static;transform:none;width:auto;max-width:none;background:none;padding:0;font-size:12px;color:var(--ink-3);font-weight:400}
+#sheet .opts.hinted .opt[aria-pressed=true] .oh{color:inherit;opacity:.8}
 .more{position:absolute;left:0;height:26px;border:1px dashed var(--rule);background:var(--bg);color:var(--ink-3);border-radius:13px;padding:0 10px;font-size:12px;cursor:pointer}
 .more:hover{color:var(--ink);border-color:var(--ink-3)}
 /* dense mode: unselected bubbles fold to one line (glyph, title, chosen answer) */
@@ -265,6 +285,7 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
     <hr class="msep">
     <button class="mrow" id="export" type="button" title="Download the answers as JSON"><span class="lab">Export answers (JSON)</span></button>
     <div class="sync" role="status"><span class="dot" id="sdot2"></span><span id="sync"></span></div>
+    <div id="omsec" hidden><hr class="msep"><div class="mh">Option meanings</div><dl class="om" id="om"></dl></div>
     <div class="keys-sec"><hr class="msep"><div class="mh">Keys</div>
     <div class="keys"><span><kbd>j</kbd> <kbd>↓</kbd></span><span>Next item</span><span><kbd>k</kbd> <kbd>↑</kbd></span><span>Previous item</span>
       <span><kbd>Enter</kbd></span><span>Open the focused highlight</span><span><kbd>Esc</kbd></span><span>Close / deselect</span><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Choose an option (sets only; click the chosen option to clear)</span><span><kbd>l</kbd></span><span>Category legend</span><span><kbd>m</kbd></span><span>This menu</span></div></div>
@@ -413,9 +434,23 @@ var PALETTE=[ /* Paul Tol "muted" (9) + orange, blue (Tol vibrant) + grey: [fill
   ["#88CCEE","#2A86B4","#88CCEE"],["#882255","#882255","#D46A9C"],["#44AA99","#2B8475","#5CC4B2"],["#999933","#6F6F1C","#BDBD4C"],
   ["#AA4499","#96357F","#D07CC2"],["#EE7733","#BF5418","#F29A63"],["#0077BB","#0077BB","#5AAEE6"],["#BBBBBB","#6E6E6E","#BBBBBB"]];
 var cats=(D.categories||[]).map(function(c,i){var pal=PALETTE[i%PALETTE.length],col=c.color;
-  return {key:c.key,label:c.label||c.key,n:i+1,base:col||pal[0],al:col||pal[1],ad:col||pal[2]};});
+  return {key:c.key,label:c.label||c.key,hint:c.hint||"",n:i+1,base:col||pal[0],al:col||pal[1],ad:col||pal[2]};});
 var catBy={};cats.forEach(function(c){catBy[c.key]=c;});
 ann.forEach(function(a){if(a.category!=null&&!catBy[a.category]){console.warn("annotation "+a.id+": unknown category "+a.category);a._nocat=true;}});
+/* options: strings or {label, hint}; top-level option_hints fills hints by label */
+/* the kind glyph becomes a help button that opens a popover with every option's meaning */
+function helpButton(b,opts){var g=b.querySelector(".bh .g");if(!g)return;
+  var btn=el("button",g.className+" help");btn.type="button";btn.innerHTML=g.innerHTML;btn.setAttribute("aria-label","What the options mean");
+  btn.setAttribute("aria-expanded","false");var pop=el("div","helppop");pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","What the options mean");
+  var dl=el("dl","om");opts.forEach(function(o){dl.append(el("dt","",o.label),el("dd","",o.hint||"\u2014"));});pop.append(dl);
+  btn.onclick=function(ev){ev.stopPropagation();var open=pop.hidden;closeHelp();if(open){pop.hidden=false;btn.setAttribute("aria-expanded","true");openHelp=[pop,btn];}};
+  pop.onclick=function(ev){ev.stopPropagation();};g.replaceWith(btn);b.append(pop);}
+var openHelp=null;
+function closeHelp(){if(openHelp){openHelp[0].hidden=true;openHelp[1].setAttribute("aria-expanded","false");openHelp=null;}}
+document.addEventListener("click",function(ev){if(openHelp&&!openHelp[0].contains(ev.target))closeHelp();},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&openHelp){var bt=openHelp[1];closeHelp();bt.focus();ev.stopImmediatePropagation();}},true);
+function optList(a){var H=D.option_hints||{};return (a.options||D.options||[]).map(function(o){
+  return typeof o==="string"?{label:o,hint:H[o]||""}:{label:o.label,hint:o.hint||H[o.label]||""};});}
 function catOf(a){return a&&!a._nocat&&a.category!=null?catBy[a.category]:null;}
 function catVars(n,c){n.classList.add("cat");n.style.setProperty("--al",c.al);n.style.setProperty("--ad",c.ad);
   n.style.setProperty("--cl","color-mix(in srgb, "+c.base+" 30%, transparent)");n.style.setProperty("--cd","color-mix(in srgb, "+c.ad+" 30%, transparent)");}
@@ -502,11 +537,13 @@ function bubble(a){
   if(a.body)b.append(el("p","bb",a.body));
   if(a.fields){var dl=el("dl","kv");Object.keys(a.fields).forEach(function(f){dl.append(el("dt","",f),el("dd","",String(a.fields[f])));});b.append(dl);}
   if(!isMeta(a)){
-    var ans=el("div","ans"),opts=a.options||D.options||[];
-    if(opts.length){var row=el("div","opts");row.setAttribute("role","group");row.setAttribute("aria-label","Choice");
-      opts.forEach(function(o){var bt=el("button","opt",o);bt.type="button";bt.dataset.v=o;
+    var ans=el("div","ans"),opts=optList(a),hinted=opts.some(function(o){return o.hint;});
+    if(opts.length){var row=el("div","opts"+(hinted?" hinted":""));row.setAttribute("role","group");row.setAttribute("aria-label","Choice");
+      opts.forEach(function(oo){var o=oo.label,bt=el("button","opt",o);bt.type="button";bt.dataset.v=o;
+        if(oo.hint){var tip=el("span","oh",oo.hint);tip.setAttribute("aria-hidden","true");bt.append(tip);bt.setAttribute("aria-description",oo.hint);}
         bt.onclick=function(ev){ev.stopPropagation();var cur=state.answers[a.id]||{};
-          setAnswer(a.id,{choice:cur.choice===o?null:o});};row.append(bt);});ans.append(row);}
+          setAnswer(a.id,{choice:cur.choice===o?null:o});};row.append(bt);});ans.append(row);
+      if(hinted)helpButton(b,opts);}
     var ta=el("textarea","note");ta.placeholder="Note (optional)";ta.setAttribute("aria-label","Note on "+a.title);ta.rows=2;
     ta.oninput=function(){setAnswer(a.id,{note:ta.value},true);};
     ta.onclick=function(ev){ev.stopPropagation();};
@@ -567,13 +604,18 @@ function syncCat(){$("cs-reset").hidden=!Object.keys(hiddenCat).some(function(k)
 cats.forEach(function(c){
   var n=ann.filter(function(a){return catOf(a)===c;}).length;catBtns[c.key]=[];
   [[legend,"lg"],[$("catfilters"),"mrow"]].forEach(function(t){
-    var b=el("button",t[1]);b.type="button";b.setAttribute("aria-pressed","true");b.title=c.label+": show or hide";
+    var b=el("button",t[1]);b.type="button";b.setAttribute("aria-pressed","true");b.title=c.hint?c.label+": "+c.hint:c.label+": show or hide";
     var sw=el("span","sw");catVars(sw,c);sw.classList.remove("cat");sw.setAttribute("aria-hidden","true");
-    b.append(sw,el("span",t[1]==="lg"?"t":"lab",c.n+" "+c.label),el("span","n",String(n)));
+    var lb=el("span",t[1]==="lg"?"t":"lab",c.n+" "+c.label);
+    if(c.hint&&t[1]==="mrow"){lb.append(el("span","sub2",c.hint));}
+    b.append(sw,lb,el("span","n",String(n)));
     b.onclick=function(ev){ev.stopPropagation();hiddenCat[c.key]=!hiddenCat[c.key];syncCat();
       if(active&&off(byId[active]))select(null);paint();layout();};
     t[0].append(b);catBtns[c.key].push(b);});
 });
+(function(){var seen={},dl=$("om");ann.forEach(function(a){if(isMeta(a))return;optList(a).forEach(function(o){
+  if(o.hint&&!seen[o.label]){seen[o.label]=1;dl.append(el("dt","",o.label),el("dd","",o.hint));}});});
+  if(dl.children.length)$("omsec").hidden=false;})();
 if(cats.length){$("catsec").hidden=false;$("cat-btn").hidden=false;}
 var stripOn=true;try{stripOn=localStorage.getItem("doc-review:legend")!=="hidden";}catch(e){}
 function setStrip(on){stripOn=on;if(!cats.length)return;$("catstrip").hidden=!on;$("cat-btn").setAttribute("aria-pressed",String(on));
@@ -626,7 +668,7 @@ document.addEventListener("keydown",function(ev){
   if(typing){if(ev.key==="Escape")t.blur();return;}
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
   if(ev.key==="j"||ev.key==="n"||ev.key==="ArrowDown"&&menuOpen()){ev.preventDefault();step(1);}else if(ev.key==="k"||ev.key==="p"||ev.key==="ArrowUp"&&menuOpen()){ev.preventDefault();step(-1);}
-  else if(/^[1-9]$/.test(ev.key)&&active&&!isMeta(byId[active])){var oa=byId[active],os=oa.options||D.options||[],ch=os[+ev.key-1];
+  else if(/^[1-9]$/.test(ev.key)&&active&&!isMeta(byId[active])){var oa=byId[active],os=optList(oa),ch=os[+ev.key-1]&&os[+ev.key-1].label;
     if(ch){ev.preventDefault();if(ev.repeat)return;var cu=state.answers[active]||{};if(cu.choice!==ch)setAnswer(active,{choice:ch});}}
   else if(ev.key==="m"){toggleMenu();}
   else if(ev.key==="l"&&cats.length){setStrip(!stripOn);}

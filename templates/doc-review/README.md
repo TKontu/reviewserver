@@ -87,7 +87,31 @@ Both fields are optional and backward compatible. A page without them renders ex
 - **Rules:** up to 12 categories are supported; beyond that, group them. Colour is never the only cue:
   the kind keeps its underline and glyph, and the category keeps its number and label. A legend lives in
   a hideable strip under the top line, never on the paper.
-- Examples: `example-categories.html` (10 categories), `example-dense.html` (150 one-sentence questions with nine options: the layout stress test). It is the same template with different data.
+- Examples: `example-categories.html` (10 categories), `example-dense.html` (150 one-sentence questions with nine hinted options: the layout stress test). It is the same template with different data.
+
+### Optional option hints (what each choice means)
+
+Backward compatible; the stored answer is always the label string, and the export and submit shape are
+unchanged.
+
+```jsonc
+"options": ["Accept", {"label": "Describe", "hint": "States what something is or how it is set up"}],
+"option_hints": {"Describe": "…"},                       // top level: applies by label on every bubble
+"categories": [{"key": "explain", "label": "Explain", "hint": "Gives a reason or mechanism"}]
+```
+
+- `options` entries (top level or per annotation) may be strings or `{label, hint}`. A per-option hint
+  wins over `option_hints[label]`.
+- Hints take no space until they are asked for:
+  - **Desktop:** hovering or keyboard-focusing an option shows a small tooltip; the hint is also its
+    `aria-description`.
+  - **Help button:** when a bubble has hints, its kind glyph (for example "?") becomes a help button
+    ("What the options mean"). It opens a popover over the bubble listing every option with its hint.
+    Esc, an outside click or a second click closes it. It never changes the bubble's height or the layout.
+  - **Phone bottom sheet:** the options become a vertical list with the hint as a second line under each label.
+  - **Review menu:** an "Option meanings" section lists every hinted label once.
+- Category `hint`: the tooltip of the legend swatch, and a second muted line in the Review menu's category list.
+- Pages without hints render exactly as before.
 
 ### Answers
 

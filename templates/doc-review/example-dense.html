@@ -159,6 +159,26 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 #right .bub.on{transform:translateX(-10px)}
 .bub.peer:not(.on){box-shadow:0 0 0 1px var(--ink-3)}
 .bub.hidden,.bub.folded{display:none}
+.opt .oh{display:none}
+/* option hint: a small tooltip on hover or keyboard focus; takes no space */
+/* anchored to the option group, never over another option: it sits just above the group */
+.opts.hinted{position:relative}
+.opts.hinted .opt .oh{position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:100%;
+  background:var(--ink);color:var(--paper);font-size:12px;line-height:1.35;padding:5px 8px;border-radius:6px;z-index:12;pointer-events:none;text-align:left;white-space:normal}
+.opts.hinted .opt:hover .oh,.opts.hinted .opt:focus-visible .oh{display:block}
+button.g.help{border:0;padding:0;cursor:help;font:700 11px/1 var(--sans)}
+button.g.help:hover{filter:brightness(1.12)}
+.helppop{position:absolute;left:6px;right:6px;top:30px;z-index:12;background:var(--paper);border:1px solid var(--chrome-line);border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);padding:8px 4px 4px;cursor:default}
+.helppop[hidden]{display:none}
+.sub2{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px}
+.om{margin:0 8px 6px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+.om dt{font-weight:600;color:var(--ink)}.om dd{margin:0;color:var(--ink-2)}
+#omsec{max-height:40vh;overflow:auto}
+#sheet .opts.hinted{flex-direction:column;gap:4px}
+#sheet .opts.hinted .opt{text-align:left;padding:6px 10px;min-height:44px}
+#sheet .opts.hinted .opt .oh{display:block;position:static;transform:none;width:auto;max-width:none;background:none;padding:0;font-size:12px;color:var(--ink-3);font-weight:400}
+#sheet .opts.hinted .opt[aria-pressed=true] .oh{color:inherit;opacity:.8}
 .more{position:absolute;left:0;height:26px;border:1px dashed var(--rule);background:var(--bg);color:var(--ink-3);border-radius:13px;padding:0 10px;font-size:12px;cursor:pointer}
 .more:hover{color:var(--ink);border-color:var(--ink-3)}
 /* dense mode: unselected bubbles fold to one line (glyph, title, chosen answer) */
@@ -265,6 +285,7 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
     <hr class="msep">
     <button class="mrow" id="export" type="button" title="Download the answers as JSON"><span class="lab">Export answers (JSON)</span></button>
     <div class="sync" role="status"><span class="dot" id="sdot2"></span><span id="sync"></span></div>
+    <div id="omsec" hidden><hr class="msep"><div class="mh">Option meanings</div><dl class="om" id="om"></dl></div>
     <div class="keys-sec"><hr class="msep"><div class="mh">Keys</div>
     <div class="keys"><span><kbd>j</kbd> <kbd>↓</kbd></span><span>Next item</span><span><kbd>k</kbd> <kbd>↑</kbd></span><span>Previous item</span>
       <span><kbd>Enter</kbd></span><span>Open the focused highlight</span><span><kbd>Esc</kbd></span><span>Close / deselect</span><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Choose an option (sets only; click the chosen option to clear)</span><span><kbd>l</kbd></span><span>Category legend</span><span><kbd>m</kbd></span><span>This menu</span></div></div>
@@ -291,3668 +312,3679 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 <!-- ======================= DATA (replace this block) ======================= -->
 <script type="application/json" id="review-data">
 {
-"schema": "doc-review/1",
-"id": "example-dense-roles",
-"title": "Dense test page: 150 sentence-role questions",
-"subtitle": "Synthetic text for layout testing",
-"meta": {
-"Sentences": "150"
-},
-"categories": [
-{
-"key": "explain",
-"label": "Explain"
-},
-{
-"key": "report",
-"label": "Report"
-},
-{
-"key": "conclude",
-"label": "Conclude"
-},
-{
-"key": "describe",
-"label": "Describe"
-},
-{
-"key": "qualify",
-"label": "Qualify"
-},
-{
-"key": "other",
-"label": "Other"
-}
-],
-"blocks": [
-{
-"id": "h0",
-"type": "h2",
-"text": "1. Section 1"
-},
-{
-"id": "p0",
-"type": "p",
-"text": "Our cache stores noisy readings within two seconds. Every worker rejects partial writes at the end of a cycle. Every worker delays late events on every restart. The test rig rejects large payloads on every restart. The test rig records empty pages on every restart."
-},
-{
-"id": "p1",
-"type": "p",
-"text": "The model records empty pages at the end of a cycle. The sensor delays late events during the warm-up. The scheduler validates stale rows during the warm-up. The model compresses cold entries after the nightly run. The model retries large payloads when the queue is full."
-},
-{
-"id": "p2",
-"type": "p",
-"text": "Every worker rejects empty pages within two seconds. A replica samples cold entries in the second phase. The index retries old segments when the queue is full. A replica stores large payloads on every restart. The scheduler flushes old segments when the queue is full."
-},
-{
-"id": "p3",
-"type": "p",
-"text": "The index compresses empty pages on every restart. Every worker validates stale rows when the queue is full. The index validates late events on every restart. The model reorders partial writes when the queue is full. The index retries old segments on every restart."
-},
-{
-"id": "p4",
-"type": "p",
-"text": "The scheduler samples short frames within two seconds. The scheduler retries old segments only once per hour. The test rig reorders late events before the checksum. The parser retries short frames before the checksum. A replica compresses stale rows under heavy load."
-},
-{
-"id": "p5",
-"type": "p",
-"text": "The test rig samples short frames after the nightly run. The test rig flushes duplicate keys after the nightly run. Every worker compresses noisy readings when the queue is full. The test rig delays stale rows on every restart. The parser delays large payloads within two seconds."
-},
-{
-"id": "h6",
-"type": "h2",
-"text": "2. Section 2"
-},
-{
-"id": "p6",
-"type": "p",
-"text": "The model stores duplicate keys only once per hour. The parser validates cold entries when the queue is full. The model reorders stale rows during the warm-up. The sensor samples cold entries in the second phase. The test rig validates short frames before the checksum."
-},
-{
-"id": "p7",
-"type": "p",
-"text": "The test rig records large payloads on every restart. The index stores short frames when the queue is full. The sensor rejects late events at the end of a cycle. Every worker rejects partial writes at the end of a cycle. Each batch delays empty pages in the second phase."
-},
-{
-"id": "p8",
-"type": "p",
-"text": "The scheduler reorders empty pages when the queue is full. Each batch rejects old segments before the checksum. The index compresses short frames after the nightly run. Our cache compresses old segments after the nightly run. The sensor delays cold entries when the queue is full."
-},
-{
-"id": "p9",
-"type": "p",
-"text": "Every worker records cold entries only once per hour. Each batch compresses cold entries when the queue is full. Our cache delays cold entries during the warm-up. Our cache delays empty pages under heavy load. The test rig delays large payloads during the warm-up."
-},
-{
-"id": "p10",
-"type": "p",
-"text": "Our cache records late events only once per hour. The scheduler delays empty pages when the queue is full. Our cache reorders short frames under heavy load. A replica samples large payloads when the queue is full. The index retries empty pages within two seconds."
-},
-{
-"id": "p11",
-"type": "p",
-"text": "Our cache rejects short frames in the second phase. A replica samples stale rows in the second phase. Our cache rejects noisy readings before the checksum. Each batch stores stale rows after the nightly run. The parser retries old segments after the nightly run."
-},
-{
-"id": "h12",
-"type": "h2",
-"text": "3. Section 3"
-},
-{
-"id": "p12",
-"type": "p",
-"text": "The model samples partial writes after the nightly run. Every worker stores late events within two seconds. Each batch flushes stale rows in the second phase. A replica records duplicate keys under heavy load. Every worker delays empty pages when the queue is full."
-},
-{
-"id": "p13",
-"type": "p",
-"text": "Every worker validates stale rows within two seconds. Our cache samples empty pages during the warm-up. Every worker stores cold entries after the nightly run. Every worker records old segments after the nightly run. The sensor stores stale rows after the nightly run."
-},
-{
-"id": "p14",
-"type": "p",
-"text": "The model rejects cold entries within two seconds. Every worker flushes cold entries before the checksum. Every worker records large payloads under heavy load. The sensor rejects cold entries before the checksum. The sensor rejects old segments when the queue is full."
-},
-{
-"id": "p15",
-"type": "p",
-"text": "Every worker retries cold entries under heavy load. The scheduler samples cold entries during the warm-up. Every worker delays cold entries only once per hour. A replica samples stale rows in the second phase. The test rig samples partial writes on every restart."
-},
-{
-"id": "p16",
-"type": "p",
-"text": "A replica validates short frames under heavy load. The scheduler rejects stale rows when the queue is full. The scheduler stores old segments under heavy load. Each batch validates old segments after the nightly run. A replica stores noisy readings during the warm-up."
-},
-{
-"id": "p17",
-"type": "p",
-"text": "Our cache validates large payloads when the queue is full. Each batch reorders late events when the queue is full. The index samples late events in the second phase. Every worker retries duplicate keys during the warm-up. Each batch delays short frames on every restart."
-},
-{
-"id": "h18",
-"type": "h2",
-"text": "4. Section 4"
-},
-{
-"id": "p18",
-"type": "p",
-"text": "The scheduler records stale rows only once per hour. The test rig compresses noisy readings after the nightly run. Every worker retries old segments when the queue is full. The scheduler records stale rows in the second phase. The scheduler records short frames only once per hour."
-},
-{
-"id": "p19",
-"type": "p",
-"text": "The model delays short frames only once per hour. The index records partial writes during the warm-up. The scheduler retries stale rows within two seconds. A replica rejects stale rows only once per hour. The parser delays duplicate keys only once per hour."
-},
-{
-"id": "p20",
-"type": "p",
-"text": "A replica compresses old segments during the warm-up. The parser compresses partial writes within two seconds. The sensor records late events during the warm-up. A replica flushes old segments under heavy load. Each batch validates old segments during the warm-up."
-},
-{
-"id": "p21",
-"type": "p",
-"text": "Every worker compresses large payloads under heavy load. A replica stores noisy readings when the queue is full. The parser records short frames only once per hour. The parser records short frames in the second phase. The scheduler retries large payloads only once per hour."
-},
-{
-"id": "p22",
-"type": "p",
-"text": "The index stores stale rows only once per hour. The sensor compresses partial writes when the queue is full. Our cache delays late events only once per hour. Our cache stores late events when the queue is full. Each batch samples duplicate keys during the warm-up."
-},
-{
-"id": "p23",
-"type": "p",
-"text": "A replica delays cold entries within two seconds. The scheduler rejects stale rows in the second phase. The sensor validates late events only once per hour. A replica rejects empty pages during the warm-up. The model validates partial writes before the checksum."
-},
-{
-"id": "h24",
-"type": "h2",
-"text": "5. Section 5"
-},
-{
-"id": "p24",
-"type": "p",
-"text": "The scheduler retries stale rows within two seconds. Every worker validates cold entries after the nightly run. Every worker retries late events at the end of a cycle. A replica rejects late events within two seconds. Our cache rejects noisy readings before the checksum."
-},
-{
-"id": "p25",
-"type": "p",
-"text": "The sensor records cold entries under heavy load. The scheduler records old segments on every restart. Every worker flushes short frames during the warm-up. The index compresses short frames only once per hour. A replica delays old segments before the checksum."
-},
-{
-"id": "p26",
-"type": "p",
-"text": "Each batch samples duplicate keys within two seconds. A replica rejects empty pages after the nightly run. The scheduler compresses empty pages at the end of a cycle. The sensor samples late events before the checksum. Each batch delays old segments only once per hour."
-},
-{
-"id": "p27",
-"type": "p",
-"text": "Every worker compresses old segments before the checksum. Each batch flushes large payloads only once per hour. The index records duplicate keys before the checksum. Every worker samples duplicate keys in the second phase. A replica rejects empty pages on every restart."
-},
-{
-"id": "p28",
-"type": "p",
-"text": "Every worker compresses partial writes after the nightly run. Every worker compresses short frames when the queue is full. The index samples noisy readings within two seconds. The sensor samples old segments in the second phase. The parser validates partial writes in the second phase."
-},
-{
-"id": "p29",
-"type": "p",
-"text": "Each batch reorders late events when the queue is full. The test rig rejects large payloads within two seconds. The scheduler compresses partial writes on every restart. The test rig retries short frames when the queue is full. The scheduler records duplicate keys on every restart."
-}
-],
-"annotations": [
-{
-"id": "q1",
-"side": "right",
-"kind": "question",
-"block": "p0",
-"quote": "Our cache stores noisy readings within two seconds.",
-"occurrence": 1,
-"title": "Sentence 1: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q2",
-"side": "right",
-"kind": "question",
-"block": "p0",
-"quote": "Every worker rejects partial writes at the end of a cycle.",
-"occurrence": 1,
-"title": "Sentence 2: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q3",
-"side": "right",
-"kind": "question",
-"block": "p0",
-"quote": "Every worker delays late events on every restart.",
-"occurrence": 1,
-"title": "Sentence 3: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q4",
-"side": "right",
-"kind": "question",
-"block": "p0",
-"quote": "The test rig rejects large payloads on every restart.",
-"occurrence": 1,
-"title": "Sentence 4: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q5",
-"side": "right",
-"kind": "question",
-"block": "p0",
-"quote": "The test rig records empty pages on every restart.",
-"occurrence": 1,
-"title": "Sentence 5: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q6",
-"side": "right",
-"kind": "question",
-"block": "p1",
-"quote": "The model records empty pages at the end of a cycle.",
-"occurrence": 1,
-"title": "Sentence 6: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q7",
-"side": "right",
-"kind": "question",
-"block": "p1",
-"quote": "The sensor delays late events during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 7: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q8",
-"side": "right",
-"kind": "question",
-"block": "p1",
-"quote": "The scheduler validates stale rows during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 8: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q9",
-"side": "right",
-"kind": "question",
-"block": "p1",
-"quote": "The model compresses cold entries after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 9: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q10",
-"side": "right",
-"kind": "question",
-"block": "p1",
-"quote": "The model retries large payloads when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 10: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q11",
-"side": "right",
-"kind": "question",
-"block": "p2",
-"quote": "Every worker rejects empty pages within two seconds.",
-"occurrence": 1,
-"title": "Sentence 11: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q12",
-"side": "right",
-"kind": "question",
-"block": "p2",
-"quote": "A replica samples cold entries in the second phase.",
-"occurrence": 1,
-"title": "Sentence 12: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q13",
-"side": "right",
-"kind": "question",
-"block": "p2",
-"quote": "The index retries old segments when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 13: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q14",
-"side": "right",
-"kind": "question",
-"block": "p2",
-"quote": "A replica stores large payloads on every restart.",
-"occurrence": 1,
-"title": "Sentence 14: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q15",
-"side": "right",
-"kind": "question",
-"block": "p2",
-"quote": "The scheduler flushes old segments when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 15: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q16",
-"side": "right",
-"kind": "question",
-"block": "p3",
-"quote": "The index compresses empty pages on every restart.",
-"occurrence": 1,
-"title": "Sentence 16: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q17",
-"side": "right",
-"kind": "question",
-"block": "p3",
-"quote": "Every worker validates stale rows when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 17: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q18",
-"side": "right",
-"kind": "question",
-"block": "p3",
-"quote": "The index validates late events on every restart.",
-"occurrence": 1,
-"title": "Sentence 18: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q19",
-"side": "right",
-"kind": "question",
-"block": "p3",
-"quote": "The model reorders partial writes when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 19: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q20",
-"side": "right",
-"kind": "question",
-"block": "p3",
-"quote": "The index retries old segments on every restart.",
-"occurrence": 1,
-"title": "Sentence 20: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q21",
-"side": "right",
-"kind": "question",
-"block": "p4",
-"quote": "The scheduler samples short frames within two seconds.",
-"occurrence": 1,
-"title": "Sentence 21: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q22",
-"side": "right",
-"kind": "question",
-"block": "p4",
-"quote": "The scheduler retries old segments only once per hour.",
-"occurrence": 1,
-"title": "Sentence 22: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q23",
-"side": "right",
-"kind": "question",
-"block": "p4",
-"quote": "The test rig reorders late events before the checksum.",
-"occurrence": 1,
-"title": "Sentence 23: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q24",
-"side": "right",
-"kind": "question",
-"block": "p4",
-"quote": "The parser retries short frames before the checksum.",
-"occurrence": 1,
-"title": "Sentence 24: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q25",
-"side": "right",
-"kind": "question",
-"block": "p4",
-"quote": "A replica compresses stale rows under heavy load.",
-"occurrence": 1,
-"title": "Sentence 25: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q26",
-"side": "right",
-"kind": "question",
-"block": "p5",
-"quote": "The test rig samples short frames after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 26: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q27",
-"side": "right",
-"kind": "question",
-"block": "p5",
-"quote": "The test rig flushes duplicate keys after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 27: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q28",
-"side": "right",
-"kind": "question",
-"block": "p5",
-"quote": "Every worker compresses noisy readings when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 28: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q29",
-"side": "right",
-"kind": "question",
-"block": "p5",
-"quote": "The test rig delays stale rows on every restart.",
-"occurrence": 1,
-"title": "Sentence 29: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q30",
-"side": "right",
-"kind": "question",
-"block": "p5",
-"quote": "The parser delays large payloads within two seconds.",
-"occurrence": 1,
-"title": "Sentence 30: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q31",
-"side": "right",
-"kind": "question",
-"block": "p6",
-"quote": "The model stores duplicate keys only once per hour.",
-"occurrence": 1,
-"title": "Sentence 31: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q32",
-"side": "right",
-"kind": "question",
-"block": "p6",
-"quote": "The parser validates cold entries when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 32: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q33",
-"side": "right",
-"kind": "question",
-"block": "p6",
-"quote": "The model reorders stale rows during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 33: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q34",
-"side": "right",
-"kind": "question",
-"block": "p6",
-"quote": "The sensor samples cold entries in the second phase.",
-"occurrence": 1,
-"title": "Sentence 34: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q35",
-"side": "right",
-"kind": "question",
-"block": "p6",
-"quote": "The test rig validates short frames before the checksum.",
-"occurrence": 1,
-"title": "Sentence 35: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q36",
-"side": "right",
-"kind": "question",
-"block": "p7",
-"quote": "The test rig records large payloads on every restart.",
-"occurrence": 1,
-"title": "Sentence 36: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q37",
-"side": "right",
-"kind": "question",
-"block": "p7",
-"quote": "The index stores short frames when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 37: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q38",
-"side": "right",
-"kind": "question",
-"block": "p7",
-"quote": "The sensor rejects late events at the end of a cycle.",
-"occurrence": 1,
-"title": "Sentence 38: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q39",
-"side": "right",
-"kind": "question",
-"block": "p7",
-"quote": "Every worker rejects partial writes at the end of a cycle.",
-"occurrence": 1,
-"title": "Sentence 39: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q40",
-"side": "right",
-"kind": "question",
-"block": "p7",
-"quote": "Each batch delays empty pages in the second phase.",
-"occurrence": 1,
-"title": "Sentence 40: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q41",
-"side": "right",
-"kind": "question",
-"block": "p8",
-"quote": "The scheduler reorders empty pages when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 41: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q42",
-"side": "right",
-"kind": "question",
-"block": "p8",
-"quote": "Each batch rejects old segments before the checksum.",
-"occurrence": 1,
-"title": "Sentence 42: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q43",
-"side": "right",
-"kind": "question",
-"block": "p8",
-"quote": "The index compresses short frames after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 43: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q44",
-"side": "right",
-"kind": "question",
-"block": "p8",
-"quote": "Our cache compresses old segments after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 44: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q45",
-"side": "right",
-"kind": "question",
-"block": "p8",
-"quote": "The sensor delays cold entries when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 45: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q46",
-"side": "right",
-"kind": "question",
-"block": "p9",
-"quote": "Every worker records cold entries only once per hour.",
-"occurrence": 1,
-"title": "Sentence 46: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q47",
-"side": "right",
-"kind": "question",
-"block": "p9",
-"quote": "Each batch compresses cold entries when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 47: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q48",
-"side": "right",
-"kind": "question",
-"block": "p9",
-"quote": "Our cache delays cold entries during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 48: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q49",
-"side": "right",
-"kind": "question",
-"block": "p9",
-"quote": "Our cache delays empty pages under heavy load.",
-"occurrence": 1,
-"title": "Sentence 49: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q50",
-"side": "right",
-"kind": "question",
-"block": "p9",
-"quote": "The test rig delays large payloads during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 50: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q51",
-"side": "right",
-"kind": "question",
-"block": "p10",
-"quote": "Our cache records late events only once per hour.",
-"occurrence": 1,
-"title": "Sentence 51: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q52",
-"side": "right",
-"kind": "question",
-"block": "p10",
-"quote": "The scheduler delays empty pages when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 52: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q53",
-"side": "right",
-"kind": "question",
-"block": "p10",
-"quote": "Our cache reorders short frames under heavy load.",
-"occurrence": 1,
-"title": "Sentence 53: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q54",
-"side": "right",
-"kind": "question",
-"block": "p10",
-"quote": "A replica samples large payloads when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 54: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q55",
-"side": "right",
-"kind": "question",
-"block": "p10",
-"quote": "The index retries empty pages within two seconds.",
-"occurrence": 1,
-"title": "Sentence 55: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q56",
-"side": "right",
-"kind": "question",
-"block": "p11",
-"quote": "Our cache rejects short frames in the second phase.",
-"occurrence": 1,
-"title": "Sentence 56: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q57",
-"side": "right",
-"kind": "question",
-"block": "p11",
-"quote": "A replica samples stale rows in the second phase.",
-"occurrence": 1,
-"title": "Sentence 57: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q58",
-"side": "right",
-"kind": "question",
-"block": "p11",
-"quote": "Our cache rejects noisy readings before the checksum.",
-"occurrence": 1,
-"title": "Sentence 58: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q59",
-"side": "right",
-"kind": "question",
-"block": "p11",
-"quote": "Each batch stores stale rows after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 59: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q60",
-"side": "right",
-"kind": "question",
-"block": "p11",
-"quote": "The parser retries old segments after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 60: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q61",
-"side": "right",
-"kind": "question",
-"block": "p12",
-"quote": "The model samples partial writes after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 61: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q62",
-"side": "right",
-"kind": "question",
-"block": "p12",
-"quote": "Every worker stores late events within two seconds.",
-"occurrence": 1,
-"title": "Sentence 62: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q63",
-"side": "right",
-"kind": "question",
-"block": "p12",
-"quote": "Each batch flushes stale rows in the second phase.",
-"occurrence": 1,
-"title": "Sentence 63: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q64",
-"side": "right",
-"kind": "question",
-"block": "p12",
-"quote": "A replica records duplicate keys under heavy load.",
-"occurrence": 1,
-"title": "Sentence 64: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q65",
-"side": "right",
-"kind": "question",
-"block": "p12",
-"quote": "Every worker delays empty pages when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 65: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q66",
-"side": "right",
-"kind": "question",
-"block": "p13",
-"quote": "Every worker validates stale rows within two seconds.",
-"occurrence": 1,
-"title": "Sentence 66: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q67",
-"side": "right",
-"kind": "question",
-"block": "p13",
-"quote": "Our cache samples empty pages during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 67: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q68",
-"side": "right",
-"kind": "question",
-"block": "p13",
-"quote": "Every worker stores cold entries after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 68: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q69",
-"side": "right",
-"kind": "question",
-"block": "p13",
-"quote": "Every worker records old segments after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 69: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q70",
-"side": "right",
-"kind": "question",
-"block": "p13",
-"quote": "The sensor stores stale rows after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 70: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q71",
-"side": "right",
-"kind": "question",
-"block": "p14",
-"quote": "The model rejects cold entries within two seconds.",
-"occurrence": 1,
-"title": "Sentence 71: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q72",
-"side": "right",
-"kind": "question",
-"block": "p14",
-"quote": "Every worker flushes cold entries before the checksum.",
-"occurrence": 1,
-"title": "Sentence 72: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q73",
-"side": "right",
-"kind": "question",
-"block": "p14",
-"quote": "Every worker records large payloads under heavy load.",
-"occurrence": 1,
-"title": "Sentence 73: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q74",
-"side": "right",
-"kind": "question",
-"block": "p14",
-"quote": "The sensor rejects cold entries before the checksum.",
-"occurrence": 1,
-"title": "Sentence 74: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q75",
-"side": "right",
-"kind": "question",
-"block": "p14",
-"quote": "The sensor rejects old segments when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 75: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q76",
-"side": "right",
-"kind": "question",
-"block": "p15",
-"quote": "Every worker retries cold entries under heavy load.",
-"occurrence": 1,
-"title": "Sentence 76: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q77",
-"side": "right",
-"kind": "question",
-"block": "p15",
-"quote": "The scheduler samples cold entries during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 77: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q78",
-"side": "right",
-"kind": "question",
-"block": "p15",
-"quote": "Every worker delays cold entries only once per hour.",
-"occurrence": 1,
-"title": "Sentence 78: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q79",
-"side": "right",
-"kind": "question",
-"block": "p15",
-"quote": "A replica samples stale rows in the second phase.",
-"occurrence": 1,
-"title": "Sentence 79: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q80",
-"side": "right",
-"kind": "question",
-"block": "p15",
-"quote": "The test rig samples partial writes on every restart.",
-"occurrence": 1,
-"title": "Sentence 80: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q81",
-"side": "right",
-"kind": "question",
-"block": "p16",
-"quote": "A replica validates short frames under heavy load.",
-"occurrence": 1,
-"title": "Sentence 81: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q82",
-"side": "right",
-"kind": "question",
-"block": "p16",
-"quote": "The scheduler rejects stale rows when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 82: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q83",
-"side": "right",
-"kind": "question",
-"block": "p16",
-"quote": "The scheduler stores old segments under heavy load.",
-"occurrence": 1,
-"title": "Sentence 83: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q84",
-"side": "right",
-"kind": "question",
-"block": "p16",
-"quote": "Each batch validates old segments after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 84: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q85",
-"side": "right",
-"kind": "question",
-"block": "p16",
-"quote": "A replica stores noisy readings during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 85: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q86",
-"side": "right",
-"kind": "question",
-"block": "p17",
-"quote": "Our cache validates large payloads when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 86: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q87",
-"side": "right",
-"kind": "question",
-"block": "p17",
-"quote": "Each batch reorders late events when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 87: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q88",
-"side": "right",
-"kind": "question",
-"block": "p17",
-"quote": "The index samples late events in the second phase.",
-"occurrence": 1,
-"title": "Sentence 88: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q89",
-"side": "right",
-"kind": "question",
-"block": "p17",
-"quote": "Every worker retries duplicate keys during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 89: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q90",
-"side": "right",
-"kind": "question",
-"block": "p17",
-"quote": "Each batch delays short frames on every restart.",
-"occurrence": 1,
-"title": "Sentence 90: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q91",
-"side": "right",
-"kind": "question",
-"block": "p18",
-"quote": "The scheduler records stale rows only once per hour.",
-"occurrence": 1,
-"title": "Sentence 91: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q92",
-"side": "right",
-"kind": "question",
-"block": "p18",
-"quote": "The test rig compresses noisy readings after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 92: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q93",
-"side": "right",
-"kind": "question",
-"block": "p18",
-"quote": "Every worker retries old segments when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 93: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q94",
-"side": "right",
-"kind": "question",
-"block": "p18",
-"quote": "The scheduler records stale rows in the second phase.",
-"occurrence": 1,
-"title": "Sentence 94: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q95",
-"side": "right",
-"kind": "question",
-"block": "p18",
-"quote": "The scheduler records short frames only once per hour.",
-"occurrence": 1,
-"title": "Sentence 95: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q96",
-"side": "right",
-"kind": "question",
-"block": "p19",
-"quote": "The model delays short frames only once per hour.",
-"occurrence": 1,
-"title": "Sentence 96: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q97",
-"side": "right",
-"kind": "question",
-"block": "p19",
-"quote": "The index records partial writes during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 97: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q98",
-"side": "right",
-"kind": "question",
-"block": "p19",
-"quote": "The scheduler retries stale rows within two seconds.",
-"occurrence": 1,
-"title": "Sentence 98: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q99",
-"side": "right",
-"kind": "question",
-"block": "p19",
-"quote": "A replica rejects stale rows only once per hour.",
-"occurrence": 1,
-"title": "Sentence 99: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q100",
-"side": "right",
-"kind": "question",
-"block": "p19",
-"quote": "The parser delays duplicate keys only once per hour.",
-"occurrence": 1,
-"title": "Sentence 100: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q101",
-"side": "right",
-"kind": "question",
-"block": "p20",
-"quote": "A replica compresses old segments during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 101: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q102",
-"side": "right",
-"kind": "question",
-"block": "p20",
-"quote": "The parser compresses partial writes within two seconds.",
-"occurrence": 1,
-"title": "Sentence 102: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q103",
-"side": "right",
-"kind": "question",
-"block": "p20",
-"quote": "The sensor records late events during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 103: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q104",
-"side": "right",
-"kind": "question",
-"block": "p20",
-"quote": "A replica flushes old segments under heavy load.",
-"occurrence": 1,
-"title": "Sentence 104: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q105",
-"side": "right",
-"kind": "question",
-"block": "p20",
-"quote": "Each batch validates old segments during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 105: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q106",
-"side": "right",
-"kind": "question",
-"block": "p21",
-"quote": "Every worker compresses large payloads under heavy load.",
-"occurrence": 1,
-"title": "Sentence 106: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q107",
-"side": "right",
-"kind": "question",
-"block": "p21",
-"quote": "A replica stores noisy readings when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 107: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q108",
-"side": "right",
-"kind": "question",
-"block": "p21",
-"quote": "The parser records short frames only once per hour.",
-"occurrence": 1,
-"title": "Sentence 108: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q109",
-"side": "right",
-"kind": "question",
-"block": "p21",
-"quote": "The parser records short frames in the second phase.",
-"occurrence": 1,
-"title": "Sentence 109: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q110",
-"side": "right",
-"kind": "question",
-"block": "p21",
-"quote": "The scheduler retries large payloads only once per hour.",
-"occurrence": 1,
-"title": "Sentence 110: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q111",
-"side": "right",
-"kind": "question",
-"block": "p22",
-"quote": "The index stores stale rows only once per hour.",
-"occurrence": 1,
-"title": "Sentence 111: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q112",
-"side": "right",
-"kind": "question",
-"block": "p22",
-"quote": "The sensor compresses partial writes when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 112: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q113",
-"side": "right",
-"kind": "question",
-"block": "p22",
-"quote": "Our cache delays late events only once per hour.",
-"occurrence": 1,
-"title": "Sentence 113: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q114",
-"side": "right",
-"kind": "question",
-"block": "p22",
-"quote": "Our cache stores late events when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 114: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q115",
-"side": "right",
-"kind": "question",
-"block": "p22",
-"quote": "Each batch samples duplicate keys during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 115: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q116",
-"side": "right",
-"kind": "question",
-"block": "p23",
-"quote": "A replica delays cold entries within two seconds.",
-"occurrence": 1,
-"title": "Sentence 116: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q117",
-"side": "right",
-"kind": "question",
-"block": "p23",
-"quote": "The scheduler rejects stale rows in the second phase.",
-"occurrence": 1,
-"title": "Sentence 117: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q118",
-"side": "right",
-"kind": "question",
-"block": "p23",
-"quote": "The sensor validates late events only once per hour.",
-"occurrence": 1,
-"title": "Sentence 118: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q119",
-"side": "right",
-"kind": "question",
-"block": "p23",
-"quote": "A replica rejects empty pages during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 119: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q120",
-"side": "right",
-"kind": "question",
-"block": "p23",
-"quote": "The model validates partial writes before the checksum.",
-"occurrence": 1,
-"title": "Sentence 120: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q121",
-"side": "right",
-"kind": "question",
-"block": "p24",
-"quote": "The scheduler retries stale rows within two seconds.",
-"occurrence": 1,
-"title": "Sentence 121: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q122",
-"side": "right",
-"kind": "question",
-"block": "p24",
-"quote": "Every worker validates cold entries after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 122: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q123",
-"side": "right",
-"kind": "question",
-"block": "p24",
-"quote": "Every worker retries late events at the end of a cycle.",
-"occurrence": 1,
-"title": "Sentence 123: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q124",
-"side": "right",
-"kind": "question",
-"block": "p24",
-"quote": "A replica rejects late events within two seconds.",
-"occurrence": 1,
-"title": "Sentence 124: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q125",
-"side": "right",
-"kind": "question",
-"block": "p24",
-"quote": "Our cache rejects noisy readings before the checksum.",
-"occurrence": 1,
-"title": "Sentence 125: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q126",
-"side": "right",
-"kind": "question",
-"block": "p25",
-"quote": "The sensor records cold entries under heavy load.",
-"occurrence": 1,
-"title": "Sentence 126: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q127",
-"side": "right",
-"kind": "question",
-"block": "p25",
-"quote": "The scheduler records old segments on every restart.",
-"occurrence": 1,
-"title": "Sentence 127: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q128",
-"side": "right",
-"kind": "question",
-"block": "p25",
-"quote": "Every worker flushes short frames during the warm-up.",
-"occurrence": 1,
-"title": "Sentence 128: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q129",
-"side": "right",
-"kind": "question",
-"block": "p25",
-"quote": "The index compresses short frames only once per hour.",
-"occurrence": 1,
-"title": "Sentence 129: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q130",
-"side": "right",
-"kind": "question",
-"block": "p25",
-"quote": "A replica delays old segments before the checksum.",
-"occurrence": 1,
-"title": "Sentence 130: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q131",
-"side": "right",
-"kind": "question",
-"block": "p26",
-"quote": "Each batch samples duplicate keys within two seconds.",
-"occurrence": 1,
-"title": "Sentence 131: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q132",
-"side": "right",
-"kind": "question",
-"block": "p26",
-"quote": "A replica rejects empty pages after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 132: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q133",
-"side": "right",
-"kind": "question",
-"block": "p26",
-"quote": "The scheduler compresses empty pages at the end of a cycle.",
-"occurrence": 1,
-"title": "Sentence 133: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q134",
-"side": "right",
-"kind": "question",
-"block": "p26",
-"quote": "The sensor samples late events before the checksum.",
-"occurrence": 1,
-"title": "Sentence 134: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q135",
-"side": "right",
-"kind": "question",
-"block": "p26",
-"quote": "Each batch delays old segments only once per hour.",
-"occurrence": 1,
-"title": "Sentence 135: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q136",
-"side": "right",
-"kind": "question",
-"block": "p27",
-"quote": "Every worker compresses old segments before the checksum.",
-"occurrence": 1,
-"title": "Sentence 136: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q137",
-"side": "right",
-"kind": "question",
-"block": "p27",
-"quote": "Each batch flushes large payloads only once per hour.",
-"occurrence": 1,
-"title": "Sentence 137: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q138",
-"side": "right",
-"kind": "question",
-"block": "p27",
-"quote": "The index records duplicate keys before the checksum.",
-"occurrence": 1,
-"title": "Sentence 138: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-},
-{
-"id": "q139",
-"side": "right",
-"kind": "question",
-"block": "p27",
-"quote": "Every worker samples duplicate keys in the second phase.",
-"occurrence": 1,
-"title": "Sentence 139: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q140",
-"side": "right",
-"kind": "question",
-"block": "p27",
-"quote": "A replica rejects empty pages on every restart.",
-"occurrence": 1,
-"title": "Sentence 140: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q141",
-"side": "right",
-"kind": "question",
-"block": "p28",
-"quote": "Every worker compresses partial writes after the nightly run.",
-"occurrence": 1,
-"title": "Sentence 141: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "qualify"
-},
-{
-"id": "q142",
-"side": "right",
-"kind": "question",
-"block": "p28",
-"quote": "Every worker compresses short frames when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 142: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q143",
-"side": "right",
-"kind": "question",
-"block": "p28",
-"quote": "The index samples noisy readings within two seconds.",
-"occurrence": 1,
-"title": "Sentence 143: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "report"
-},
-{
-"id": "q144",
-"side": "right",
-"kind": "question",
-"block": "p28",
-"quote": "The sensor samples old segments in the second phase.",
-"occurrence": 1,
-"title": "Sentence 144: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q145",
-"side": "right",
-"kind": "question",
-"block": "p28",
-"quote": "The parser validates partial writes in the second phase.",
-"occurrence": 1,
-"title": "Sentence 145: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q146",
-"side": "right",
-"kind": "question",
-"block": "p29",
-"quote": "Each batch reorders late events when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 146: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "conclude"
-},
-{
-"id": "q147",
-"side": "right",
-"kind": "question",
-"block": "p29",
-"quote": "The test rig rejects large payloads within two seconds.",
-"occurrence": 1,
-"title": "Sentence 147: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "other"
-},
-{
-"id": "q148",
-"side": "right",
-"kind": "question",
-"block": "p29",
-"quote": "The scheduler compresses partial writes on every restart.",
-"occurrence": 1,
-"title": "Sentence 148: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q149",
-"side": "right",
-"kind": "question",
-"block": "p29",
-"quote": "The test rig retries short frames when the queue is full.",
-"occurrence": 1,
-"title": "Sentence 149: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "describe"
-},
-{
-"id": "q150",
-"side": "right",
-"kind": "question",
-"block": "p29",
-"quote": "The scheduler records duplicate keys on every restart.",
-"occurrence": 1,
-"title": "Sentence 150: which role?",
-"body": "Pick the role this sentence plays.",
-"status": "open",
-"options": [
-"Explain",
-"Report",
-"Conclude",
-"Describe",
-"Qualify",
-"Define",
-"Compare",
-"Other",
-"Unsure"
-],
-"category": "explain"
-}
-]
+ "schema": "doc-review/1",
+ "id": "example-dense-roles",
+ "title": "Dense test page: 150 sentence-role questions",
+ "subtitle": "Synthetic text for layout testing",
+ "meta": {
+  "Sentences": "150"
+ },
+ "categories": [
+  {
+   "key": "explain",
+   "label": "Explain"
+  },
+  {
+   "key": "report",
+   "label": "Report"
+  },
+  {
+   "key": "conclude",
+   "label": "Conclude"
+  },
+  {
+   "key": "describe",
+   "label": "Describe"
+  },
+  {
+   "key": "qualify",
+   "label": "Qualify"
+  },
+  {
+   "key": "other",
+   "label": "Other"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "h0",
+   "type": "h2",
+   "text": "1. Section 1"
+  },
+  {
+   "id": "p0",
+   "type": "p",
+   "text": "Our cache stores noisy readings within two seconds. Every worker rejects partial writes at the end of a cycle. Every worker delays late events on every restart. The test rig rejects large payloads on every restart. The test rig records empty pages on every restart."
+  },
+  {
+   "id": "p1",
+   "type": "p",
+   "text": "The model records empty pages at the end of a cycle. The sensor delays late events during the warm-up. The scheduler validates stale rows during the warm-up. The model compresses cold entries after the nightly run. The model retries large payloads when the queue is full."
+  },
+  {
+   "id": "p2",
+   "type": "p",
+   "text": "Every worker rejects empty pages within two seconds. A replica samples cold entries in the second phase. The index retries old segments when the queue is full. A replica stores large payloads on every restart. The scheduler flushes old segments when the queue is full."
+  },
+  {
+   "id": "p3",
+   "type": "p",
+   "text": "The index compresses empty pages on every restart. Every worker validates stale rows when the queue is full. The index validates late events on every restart. The model reorders partial writes when the queue is full. The index retries old segments on every restart."
+  },
+  {
+   "id": "p4",
+   "type": "p",
+   "text": "The scheduler samples short frames within two seconds. The scheduler retries old segments only once per hour. The test rig reorders late events before the checksum. The parser retries short frames before the checksum. A replica compresses stale rows under heavy load."
+  },
+  {
+   "id": "p5",
+   "type": "p",
+   "text": "The test rig samples short frames after the nightly run. The test rig flushes duplicate keys after the nightly run. Every worker compresses noisy readings when the queue is full. The test rig delays stale rows on every restart. The parser delays large payloads within two seconds."
+  },
+  {
+   "id": "h6",
+   "type": "h2",
+   "text": "2. Section 2"
+  },
+  {
+   "id": "p6",
+   "type": "p",
+   "text": "The model stores duplicate keys only once per hour. The parser validates cold entries when the queue is full. The model reorders stale rows during the warm-up. The sensor samples cold entries in the second phase. The test rig validates short frames before the checksum."
+  },
+  {
+   "id": "p7",
+   "type": "p",
+   "text": "The test rig records large payloads on every restart. The index stores short frames when the queue is full. The sensor rejects late events at the end of a cycle. Every worker rejects partial writes at the end of a cycle. Each batch delays empty pages in the second phase."
+  },
+  {
+   "id": "p8",
+   "type": "p",
+   "text": "The scheduler reorders empty pages when the queue is full. Each batch rejects old segments before the checksum. The index compresses short frames after the nightly run. Our cache compresses old segments after the nightly run. The sensor delays cold entries when the queue is full."
+  },
+  {
+   "id": "p9",
+   "type": "p",
+   "text": "Every worker records cold entries only once per hour. Each batch compresses cold entries when the queue is full. Our cache delays cold entries during the warm-up. Our cache delays empty pages under heavy load. The test rig delays large payloads during the warm-up."
+  },
+  {
+   "id": "p10",
+   "type": "p",
+   "text": "Our cache records late events only once per hour. The scheduler delays empty pages when the queue is full. Our cache reorders short frames under heavy load. A replica samples large payloads when the queue is full. The index retries empty pages within two seconds."
+  },
+  {
+   "id": "p11",
+   "type": "p",
+   "text": "Our cache rejects short frames in the second phase. A replica samples stale rows in the second phase. Our cache rejects noisy readings before the checksum. Each batch stores stale rows after the nightly run. The parser retries old segments after the nightly run."
+  },
+  {
+   "id": "h12",
+   "type": "h2",
+   "text": "3. Section 3"
+  },
+  {
+   "id": "p12",
+   "type": "p",
+   "text": "The model samples partial writes after the nightly run. Every worker stores late events within two seconds. Each batch flushes stale rows in the second phase. A replica records duplicate keys under heavy load. Every worker delays empty pages when the queue is full."
+  },
+  {
+   "id": "p13",
+   "type": "p",
+   "text": "Every worker validates stale rows within two seconds. Our cache samples empty pages during the warm-up. Every worker stores cold entries after the nightly run. Every worker records old segments after the nightly run. The sensor stores stale rows after the nightly run."
+  },
+  {
+   "id": "p14",
+   "type": "p",
+   "text": "The model rejects cold entries within two seconds. Every worker flushes cold entries before the checksum. Every worker records large payloads under heavy load. The sensor rejects cold entries before the checksum. The sensor rejects old segments when the queue is full."
+  },
+  {
+   "id": "p15",
+   "type": "p",
+   "text": "Every worker retries cold entries under heavy load. The scheduler samples cold entries during the warm-up. Every worker delays cold entries only once per hour. A replica samples stale rows in the second phase. The test rig samples partial writes on every restart."
+  },
+  {
+   "id": "p16",
+   "type": "p",
+   "text": "A replica validates short frames under heavy load. The scheduler rejects stale rows when the queue is full. The scheduler stores old segments under heavy load. Each batch validates old segments after the nightly run. A replica stores noisy readings during the warm-up."
+  },
+  {
+   "id": "p17",
+   "type": "p",
+   "text": "Our cache validates large payloads when the queue is full. Each batch reorders late events when the queue is full. The index samples late events in the second phase. Every worker retries duplicate keys during the warm-up. Each batch delays short frames on every restart."
+  },
+  {
+   "id": "h18",
+   "type": "h2",
+   "text": "4. Section 4"
+  },
+  {
+   "id": "p18",
+   "type": "p",
+   "text": "The scheduler records stale rows only once per hour. The test rig compresses noisy readings after the nightly run. Every worker retries old segments when the queue is full. The scheduler records stale rows in the second phase. The scheduler records short frames only once per hour."
+  },
+  {
+   "id": "p19",
+   "type": "p",
+   "text": "The model delays short frames only once per hour. The index records partial writes during the warm-up. The scheduler retries stale rows within two seconds. A replica rejects stale rows only once per hour. The parser delays duplicate keys only once per hour."
+  },
+  {
+   "id": "p20",
+   "type": "p",
+   "text": "A replica compresses old segments during the warm-up. The parser compresses partial writes within two seconds. The sensor records late events during the warm-up. A replica flushes old segments under heavy load. Each batch validates old segments during the warm-up."
+  },
+  {
+   "id": "p21",
+   "type": "p",
+   "text": "Every worker compresses large payloads under heavy load. A replica stores noisy readings when the queue is full. The parser records short frames only once per hour. The parser records short frames in the second phase. The scheduler retries large payloads only once per hour."
+  },
+  {
+   "id": "p22",
+   "type": "p",
+   "text": "The index stores stale rows only once per hour. The sensor compresses partial writes when the queue is full. Our cache delays late events only once per hour. Our cache stores late events when the queue is full. Each batch samples duplicate keys during the warm-up."
+  },
+  {
+   "id": "p23",
+   "type": "p",
+   "text": "A replica delays cold entries within two seconds. The scheduler rejects stale rows in the second phase. The sensor validates late events only once per hour. A replica rejects empty pages during the warm-up. The model validates partial writes before the checksum."
+  },
+  {
+   "id": "h24",
+   "type": "h2",
+   "text": "5. Section 5"
+  },
+  {
+   "id": "p24",
+   "type": "p",
+   "text": "The scheduler retries stale rows within two seconds. Every worker validates cold entries after the nightly run. Every worker retries late events at the end of a cycle. A replica rejects late events within two seconds. Our cache rejects noisy readings before the checksum."
+  },
+  {
+   "id": "p25",
+   "type": "p",
+   "text": "The sensor records cold entries under heavy load. The scheduler records old segments on every restart. Every worker flushes short frames during the warm-up. The index compresses short frames only once per hour. A replica delays old segments before the checksum."
+  },
+  {
+   "id": "p26",
+   "type": "p",
+   "text": "Each batch samples duplicate keys within two seconds. A replica rejects empty pages after the nightly run. The scheduler compresses empty pages at the end of a cycle. The sensor samples late events before the checksum. Each batch delays old segments only once per hour."
+  },
+  {
+   "id": "p27",
+   "type": "p",
+   "text": "Every worker compresses old segments before the checksum. Each batch flushes large payloads only once per hour. The index records duplicate keys before the checksum. Every worker samples duplicate keys in the second phase. A replica rejects empty pages on every restart."
+  },
+  {
+   "id": "p28",
+   "type": "p",
+   "text": "Every worker compresses partial writes after the nightly run. Every worker compresses short frames when the queue is full. The index samples noisy readings within two seconds. The sensor samples old segments in the second phase. The parser validates partial writes in the second phase."
+  },
+  {
+   "id": "p29",
+   "type": "p",
+   "text": "Each batch reorders late events when the queue is full. The test rig rejects large payloads within two seconds. The scheduler compresses partial writes on every restart. The test rig retries short frames when the queue is full. The scheduler records duplicate keys on every restart."
+  }
+ ],
+ "annotations": [
+  {
+   "id": "q1",
+   "side": "right",
+   "kind": "question",
+   "block": "p0",
+   "quote": "Our cache stores noisy readings within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 1: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q2",
+   "side": "right",
+   "kind": "question",
+   "block": "p0",
+   "quote": "Every worker rejects partial writes at the end of a cycle.",
+   "occurrence": 1,
+   "title": "Sentence 2: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q3",
+   "side": "right",
+   "kind": "question",
+   "block": "p0",
+   "quote": "Every worker delays late events on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 3: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q4",
+   "side": "right",
+   "kind": "question",
+   "block": "p0",
+   "quote": "The test rig rejects large payloads on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 4: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q5",
+   "side": "right",
+   "kind": "question",
+   "block": "p0",
+   "quote": "The test rig records empty pages on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 5: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q6",
+   "side": "right",
+   "kind": "question",
+   "block": "p1",
+   "quote": "The model records empty pages at the end of a cycle.",
+   "occurrence": 1,
+   "title": "Sentence 6: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q7",
+   "side": "right",
+   "kind": "question",
+   "block": "p1",
+   "quote": "The sensor delays late events during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 7: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q8",
+   "side": "right",
+   "kind": "question",
+   "block": "p1",
+   "quote": "The scheduler validates stale rows during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 8: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q9",
+   "side": "right",
+   "kind": "question",
+   "block": "p1",
+   "quote": "The model compresses cold entries after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 9: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q10",
+   "side": "right",
+   "kind": "question",
+   "block": "p1",
+   "quote": "The model retries large payloads when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 10: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q11",
+   "side": "right",
+   "kind": "question",
+   "block": "p2",
+   "quote": "Every worker rejects empty pages within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 11: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q12",
+   "side": "right",
+   "kind": "question",
+   "block": "p2",
+   "quote": "A replica samples cold entries in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 12: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q13",
+   "side": "right",
+   "kind": "question",
+   "block": "p2",
+   "quote": "The index retries old segments when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 13: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q14",
+   "side": "right",
+   "kind": "question",
+   "block": "p2",
+   "quote": "A replica stores large payloads on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 14: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q15",
+   "side": "right",
+   "kind": "question",
+   "block": "p2",
+   "quote": "The scheduler flushes old segments when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 15: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q16",
+   "side": "right",
+   "kind": "question",
+   "block": "p3",
+   "quote": "The index compresses empty pages on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 16: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q17",
+   "side": "right",
+   "kind": "question",
+   "block": "p3",
+   "quote": "Every worker validates stale rows when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 17: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q18",
+   "side": "right",
+   "kind": "question",
+   "block": "p3",
+   "quote": "The index validates late events on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 18: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q19",
+   "side": "right",
+   "kind": "question",
+   "block": "p3",
+   "quote": "The model reorders partial writes when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 19: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q20",
+   "side": "right",
+   "kind": "question",
+   "block": "p3",
+   "quote": "The index retries old segments on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 20: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q21",
+   "side": "right",
+   "kind": "question",
+   "block": "p4",
+   "quote": "The scheduler samples short frames within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 21: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q22",
+   "side": "right",
+   "kind": "question",
+   "block": "p4",
+   "quote": "The scheduler retries old segments only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 22: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q23",
+   "side": "right",
+   "kind": "question",
+   "block": "p4",
+   "quote": "The test rig reorders late events before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 23: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q24",
+   "side": "right",
+   "kind": "question",
+   "block": "p4",
+   "quote": "The parser retries short frames before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 24: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q25",
+   "side": "right",
+   "kind": "question",
+   "block": "p4",
+   "quote": "A replica compresses stale rows under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 25: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q26",
+   "side": "right",
+   "kind": "question",
+   "block": "p5",
+   "quote": "The test rig samples short frames after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 26: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q27",
+   "side": "right",
+   "kind": "question",
+   "block": "p5",
+   "quote": "The test rig flushes duplicate keys after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 27: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q28",
+   "side": "right",
+   "kind": "question",
+   "block": "p5",
+   "quote": "Every worker compresses noisy readings when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 28: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q29",
+   "side": "right",
+   "kind": "question",
+   "block": "p5",
+   "quote": "The test rig delays stale rows on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 29: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q30",
+   "side": "right",
+   "kind": "question",
+   "block": "p5",
+   "quote": "The parser delays large payloads within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 30: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q31",
+   "side": "right",
+   "kind": "question",
+   "block": "p6",
+   "quote": "The model stores duplicate keys only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 31: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q32",
+   "side": "right",
+   "kind": "question",
+   "block": "p6",
+   "quote": "The parser validates cold entries when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 32: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q33",
+   "side": "right",
+   "kind": "question",
+   "block": "p6",
+   "quote": "The model reorders stale rows during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 33: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q34",
+   "side": "right",
+   "kind": "question",
+   "block": "p6",
+   "quote": "The sensor samples cold entries in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 34: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q35",
+   "side": "right",
+   "kind": "question",
+   "block": "p6",
+   "quote": "The test rig validates short frames before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 35: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q36",
+   "side": "right",
+   "kind": "question",
+   "block": "p7",
+   "quote": "The test rig records large payloads on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 36: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q37",
+   "side": "right",
+   "kind": "question",
+   "block": "p7",
+   "quote": "The index stores short frames when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 37: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q38",
+   "side": "right",
+   "kind": "question",
+   "block": "p7",
+   "quote": "The sensor rejects late events at the end of a cycle.",
+   "occurrence": 1,
+   "title": "Sentence 38: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q39",
+   "side": "right",
+   "kind": "question",
+   "block": "p7",
+   "quote": "Every worker rejects partial writes at the end of a cycle.",
+   "occurrence": 1,
+   "title": "Sentence 39: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q40",
+   "side": "right",
+   "kind": "question",
+   "block": "p7",
+   "quote": "Each batch delays empty pages in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 40: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q41",
+   "side": "right",
+   "kind": "question",
+   "block": "p8",
+   "quote": "The scheduler reorders empty pages when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 41: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q42",
+   "side": "right",
+   "kind": "question",
+   "block": "p8",
+   "quote": "Each batch rejects old segments before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 42: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q43",
+   "side": "right",
+   "kind": "question",
+   "block": "p8",
+   "quote": "The index compresses short frames after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 43: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q44",
+   "side": "right",
+   "kind": "question",
+   "block": "p8",
+   "quote": "Our cache compresses old segments after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 44: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q45",
+   "side": "right",
+   "kind": "question",
+   "block": "p8",
+   "quote": "The sensor delays cold entries when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 45: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q46",
+   "side": "right",
+   "kind": "question",
+   "block": "p9",
+   "quote": "Every worker records cold entries only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 46: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q47",
+   "side": "right",
+   "kind": "question",
+   "block": "p9",
+   "quote": "Each batch compresses cold entries when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 47: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q48",
+   "side": "right",
+   "kind": "question",
+   "block": "p9",
+   "quote": "Our cache delays cold entries during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 48: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q49",
+   "side": "right",
+   "kind": "question",
+   "block": "p9",
+   "quote": "Our cache delays empty pages under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 49: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q50",
+   "side": "right",
+   "kind": "question",
+   "block": "p9",
+   "quote": "The test rig delays large payloads during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 50: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q51",
+   "side": "right",
+   "kind": "question",
+   "block": "p10",
+   "quote": "Our cache records late events only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 51: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q52",
+   "side": "right",
+   "kind": "question",
+   "block": "p10",
+   "quote": "The scheduler delays empty pages when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 52: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q53",
+   "side": "right",
+   "kind": "question",
+   "block": "p10",
+   "quote": "Our cache reorders short frames under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 53: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q54",
+   "side": "right",
+   "kind": "question",
+   "block": "p10",
+   "quote": "A replica samples large payloads when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 54: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q55",
+   "side": "right",
+   "kind": "question",
+   "block": "p10",
+   "quote": "The index retries empty pages within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 55: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q56",
+   "side": "right",
+   "kind": "question",
+   "block": "p11",
+   "quote": "Our cache rejects short frames in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 56: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q57",
+   "side": "right",
+   "kind": "question",
+   "block": "p11",
+   "quote": "A replica samples stale rows in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 57: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q58",
+   "side": "right",
+   "kind": "question",
+   "block": "p11",
+   "quote": "Our cache rejects noisy readings before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 58: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q59",
+   "side": "right",
+   "kind": "question",
+   "block": "p11",
+   "quote": "Each batch stores stale rows after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 59: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q60",
+   "side": "right",
+   "kind": "question",
+   "block": "p11",
+   "quote": "The parser retries old segments after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 60: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q61",
+   "side": "right",
+   "kind": "question",
+   "block": "p12",
+   "quote": "The model samples partial writes after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 61: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q62",
+   "side": "right",
+   "kind": "question",
+   "block": "p12",
+   "quote": "Every worker stores late events within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 62: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q63",
+   "side": "right",
+   "kind": "question",
+   "block": "p12",
+   "quote": "Each batch flushes stale rows in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 63: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q64",
+   "side": "right",
+   "kind": "question",
+   "block": "p12",
+   "quote": "A replica records duplicate keys under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 64: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q65",
+   "side": "right",
+   "kind": "question",
+   "block": "p12",
+   "quote": "Every worker delays empty pages when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 65: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q66",
+   "side": "right",
+   "kind": "question",
+   "block": "p13",
+   "quote": "Every worker validates stale rows within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 66: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q67",
+   "side": "right",
+   "kind": "question",
+   "block": "p13",
+   "quote": "Our cache samples empty pages during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 67: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q68",
+   "side": "right",
+   "kind": "question",
+   "block": "p13",
+   "quote": "Every worker stores cold entries after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 68: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q69",
+   "side": "right",
+   "kind": "question",
+   "block": "p13",
+   "quote": "Every worker records old segments after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 69: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q70",
+   "side": "right",
+   "kind": "question",
+   "block": "p13",
+   "quote": "The sensor stores stale rows after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 70: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q71",
+   "side": "right",
+   "kind": "question",
+   "block": "p14",
+   "quote": "The model rejects cold entries within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 71: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q72",
+   "side": "right",
+   "kind": "question",
+   "block": "p14",
+   "quote": "Every worker flushes cold entries before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 72: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q73",
+   "side": "right",
+   "kind": "question",
+   "block": "p14",
+   "quote": "Every worker records large payloads under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 73: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q74",
+   "side": "right",
+   "kind": "question",
+   "block": "p14",
+   "quote": "The sensor rejects cold entries before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 74: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q75",
+   "side": "right",
+   "kind": "question",
+   "block": "p14",
+   "quote": "The sensor rejects old segments when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 75: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q76",
+   "side": "right",
+   "kind": "question",
+   "block": "p15",
+   "quote": "Every worker retries cold entries under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 76: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q77",
+   "side": "right",
+   "kind": "question",
+   "block": "p15",
+   "quote": "The scheduler samples cold entries during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 77: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q78",
+   "side": "right",
+   "kind": "question",
+   "block": "p15",
+   "quote": "Every worker delays cold entries only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 78: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q79",
+   "side": "right",
+   "kind": "question",
+   "block": "p15",
+   "quote": "A replica samples stale rows in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 79: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q80",
+   "side": "right",
+   "kind": "question",
+   "block": "p15",
+   "quote": "The test rig samples partial writes on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 80: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q81",
+   "side": "right",
+   "kind": "question",
+   "block": "p16",
+   "quote": "A replica validates short frames under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 81: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q82",
+   "side": "right",
+   "kind": "question",
+   "block": "p16",
+   "quote": "The scheduler rejects stale rows when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 82: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q83",
+   "side": "right",
+   "kind": "question",
+   "block": "p16",
+   "quote": "The scheduler stores old segments under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 83: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q84",
+   "side": "right",
+   "kind": "question",
+   "block": "p16",
+   "quote": "Each batch validates old segments after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 84: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q85",
+   "side": "right",
+   "kind": "question",
+   "block": "p16",
+   "quote": "A replica stores noisy readings during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 85: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q86",
+   "side": "right",
+   "kind": "question",
+   "block": "p17",
+   "quote": "Our cache validates large payloads when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 86: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q87",
+   "side": "right",
+   "kind": "question",
+   "block": "p17",
+   "quote": "Each batch reorders late events when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 87: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q88",
+   "side": "right",
+   "kind": "question",
+   "block": "p17",
+   "quote": "The index samples late events in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 88: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q89",
+   "side": "right",
+   "kind": "question",
+   "block": "p17",
+   "quote": "Every worker retries duplicate keys during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 89: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q90",
+   "side": "right",
+   "kind": "question",
+   "block": "p17",
+   "quote": "Each batch delays short frames on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 90: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q91",
+   "side": "right",
+   "kind": "question",
+   "block": "p18",
+   "quote": "The scheduler records stale rows only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 91: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q92",
+   "side": "right",
+   "kind": "question",
+   "block": "p18",
+   "quote": "The test rig compresses noisy readings after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 92: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q93",
+   "side": "right",
+   "kind": "question",
+   "block": "p18",
+   "quote": "Every worker retries old segments when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 93: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q94",
+   "side": "right",
+   "kind": "question",
+   "block": "p18",
+   "quote": "The scheduler records stale rows in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 94: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q95",
+   "side": "right",
+   "kind": "question",
+   "block": "p18",
+   "quote": "The scheduler records short frames only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 95: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q96",
+   "side": "right",
+   "kind": "question",
+   "block": "p19",
+   "quote": "The model delays short frames only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 96: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q97",
+   "side": "right",
+   "kind": "question",
+   "block": "p19",
+   "quote": "The index records partial writes during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 97: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q98",
+   "side": "right",
+   "kind": "question",
+   "block": "p19",
+   "quote": "The scheduler retries stale rows within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 98: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q99",
+   "side": "right",
+   "kind": "question",
+   "block": "p19",
+   "quote": "A replica rejects stale rows only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 99: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q100",
+   "side": "right",
+   "kind": "question",
+   "block": "p19",
+   "quote": "The parser delays duplicate keys only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 100: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q101",
+   "side": "right",
+   "kind": "question",
+   "block": "p20",
+   "quote": "A replica compresses old segments during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 101: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q102",
+   "side": "right",
+   "kind": "question",
+   "block": "p20",
+   "quote": "The parser compresses partial writes within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 102: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q103",
+   "side": "right",
+   "kind": "question",
+   "block": "p20",
+   "quote": "The sensor records late events during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 103: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q104",
+   "side": "right",
+   "kind": "question",
+   "block": "p20",
+   "quote": "A replica flushes old segments under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 104: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q105",
+   "side": "right",
+   "kind": "question",
+   "block": "p20",
+   "quote": "Each batch validates old segments during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 105: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q106",
+   "side": "right",
+   "kind": "question",
+   "block": "p21",
+   "quote": "Every worker compresses large payloads under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 106: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q107",
+   "side": "right",
+   "kind": "question",
+   "block": "p21",
+   "quote": "A replica stores noisy readings when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 107: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q108",
+   "side": "right",
+   "kind": "question",
+   "block": "p21",
+   "quote": "The parser records short frames only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 108: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q109",
+   "side": "right",
+   "kind": "question",
+   "block": "p21",
+   "quote": "The parser records short frames in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 109: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q110",
+   "side": "right",
+   "kind": "question",
+   "block": "p21",
+   "quote": "The scheduler retries large payloads only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 110: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q111",
+   "side": "right",
+   "kind": "question",
+   "block": "p22",
+   "quote": "The index stores stale rows only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 111: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q112",
+   "side": "right",
+   "kind": "question",
+   "block": "p22",
+   "quote": "The sensor compresses partial writes when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 112: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q113",
+   "side": "right",
+   "kind": "question",
+   "block": "p22",
+   "quote": "Our cache delays late events only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 113: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q114",
+   "side": "right",
+   "kind": "question",
+   "block": "p22",
+   "quote": "Our cache stores late events when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 114: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q115",
+   "side": "right",
+   "kind": "question",
+   "block": "p22",
+   "quote": "Each batch samples duplicate keys during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 115: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q116",
+   "side": "right",
+   "kind": "question",
+   "block": "p23",
+   "quote": "A replica delays cold entries within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 116: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q117",
+   "side": "right",
+   "kind": "question",
+   "block": "p23",
+   "quote": "The scheduler rejects stale rows in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 117: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q118",
+   "side": "right",
+   "kind": "question",
+   "block": "p23",
+   "quote": "The sensor validates late events only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 118: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q119",
+   "side": "right",
+   "kind": "question",
+   "block": "p23",
+   "quote": "A replica rejects empty pages during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 119: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q120",
+   "side": "right",
+   "kind": "question",
+   "block": "p23",
+   "quote": "The model validates partial writes before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 120: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q121",
+   "side": "right",
+   "kind": "question",
+   "block": "p24",
+   "quote": "The scheduler retries stale rows within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 121: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q122",
+   "side": "right",
+   "kind": "question",
+   "block": "p24",
+   "quote": "Every worker validates cold entries after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 122: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q123",
+   "side": "right",
+   "kind": "question",
+   "block": "p24",
+   "quote": "Every worker retries late events at the end of a cycle.",
+   "occurrence": 1,
+   "title": "Sentence 123: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q124",
+   "side": "right",
+   "kind": "question",
+   "block": "p24",
+   "quote": "A replica rejects late events within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 124: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q125",
+   "side": "right",
+   "kind": "question",
+   "block": "p24",
+   "quote": "Our cache rejects noisy readings before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 125: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q126",
+   "side": "right",
+   "kind": "question",
+   "block": "p25",
+   "quote": "The sensor records cold entries under heavy load.",
+   "occurrence": 1,
+   "title": "Sentence 126: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q127",
+   "side": "right",
+   "kind": "question",
+   "block": "p25",
+   "quote": "The scheduler records old segments on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 127: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q128",
+   "side": "right",
+   "kind": "question",
+   "block": "p25",
+   "quote": "Every worker flushes short frames during the warm-up.",
+   "occurrence": 1,
+   "title": "Sentence 128: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q129",
+   "side": "right",
+   "kind": "question",
+   "block": "p25",
+   "quote": "The index compresses short frames only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 129: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q130",
+   "side": "right",
+   "kind": "question",
+   "block": "p25",
+   "quote": "A replica delays old segments before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 130: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q131",
+   "side": "right",
+   "kind": "question",
+   "block": "p26",
+   "quote": "Each batch samples duplicate keys within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 131: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q132",
+   "side": "right",
+   "kind": "question",
+   "block": "p26",
+   "quote": "A replica rejects empty pages after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 132: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q133",
+   "side": "right",
+   "kind": "question",
+   "block": "p26",
+   "quote": "The scheduler compresses empty pages at the end of a cycle.",
+   "occurrence": 1,
+   "title": "Sentence 133: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q134",
+   "side": "right",
+   "kind": "question",
+   "block": "p26",
+   "quote": "The sensor samples late events before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 134: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q135",
+   "side": "right",
+   "kind": "question",
+   "block": "p26",
+   "quote": "Each batch delays old segments only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 135: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q136",
+   "side": "right",
+   "kind": "question",
+   "block": "p27",
+   "quote": "Every worker compresses old segments before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 136: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q137",
+   "side": "right",
+   "kind": "question",
+   "block": "p27",
+   "quote": "Each batch flushes large payloads only once per hour.",
+   "occurrence": 1,
+   "title": "Sentence 137: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q138",
+   "side": "right",
+   "kind": "question",
+   "block": "p27",
+   "quote": "The index records duplicate keys before the checksum.",
+   "occurrence": 1,
+   "title": "Sentence 138: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  },
+  {
+   "id": "q139",
+   "side": "right",
+   "kind": "question",
+   "block": "p27",
+   "quote": "Every worker samples duplicate keys in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 139: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q140",
+   "side": "right",
+   "kind": "question",
+   "block": "p27",
+   "quote": "A replica rejects empty pages on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 140: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q141",
+   "side": "right",
+   "kind": "question",
+   "block": "p28",
+   "quote": "Every worker compresses partial writes after the nightly run.",
+   "occurrence": 1,
+   "title": "Sentence 141: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "qualify"
+  },
+  {
+   "id": "q142",
+   "side": "right",
+   "kind": "question",
+   "block": "p28",
+   "quote": "Every worker compresses short frames when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 142: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q143",
+   "side": "right",
+   "kind": "question",
+   "block": "p28",
+   "quote": "The index samples noisy readings within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 143: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "report"
+  },
+  {
+   "id": "q144",
+   "side": "right",
+   "kind": "question",
+   "block": "p28",
+   "quote": "The sensor samples old segments in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 144: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q145",
+   "side": "right",
+   "kind": "question",
+   "block": "p28",
+   "quote": "The parser validates partial writes in the second phase.",
+   "occurrence": 1,
+   "title": "Sentence 145: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q146",
+   "side": "right",
+   "kind": "question",
+   "block": "p29",
+   "quote": "Each batch reorders late events when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 146: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "conclude"
+  },
+  {
+   "id": "q147",
+   "side": "right",
+   "kind": "question",
+   "block": "p29",
+   "quote": "The test rig rejects large payloads within two seconds.",
+   "occurrence": 1,
+   "title": "Sentence 147: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "other"
+  },
+  {
+   "id": "q148",
+   "side": "right",
+   "kind": "question",
+   "block": "p29",
+   "quote": "The scheduler compresses partial writes on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 148: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q149",
+   "side": "right",
+   "kind": "question",
+   "block": "p29",
+   "quote": "The test rig retries short frames when the queue is full.",
+   "occurrence": 1,
+   "title": "Sentence 149: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "describe"
+  },
+  {
+   "id": "q150",
+   "side": "right",
+   "kind": "question",
+   "block": "p29",
+   "quote": "The scheduler records duplicate keys on every restart.",
+   "occurrence": 1,
+   "title": "Sentence 150: which role?",
+   "body": "Pick the role this sentence plays.",
+   "status": "open",
+   "options": [
+    "Orient",
+    "Describe",
+    "Report",
+    "Explain",
+    "Support",
+    "Qualify",
+    "Conclude",
+    "Apparatus",
+    "Other"
+   ],
+   "category": "explain"
+  }
+ ],
+ "option_hints": {
+  "Orient": "Tells the reader where the text is going",
+  "Describe": "States what something is or how it is set up",
+  "Report": "States a measured or observed result",
+  "Explain": "Gives a reason or mechanism",
+  "Support": "Backs a claim with evidence or a source",
+  "Qualify": "Limits or hedges a claim",
+  "Conclude": "Draws a consequence from what came before",
+  "Apparatus": "Points to a figure, table, note or section",
+  "Other": "None of the above"
+ }
 }
 </script>
 <!-- ======================= END DATA ======================= -->
@@ -3994,9 +4026,23 @@ var PALETTE=[ /* Paul Tol "muted" (9) + orange, blue (Tol vibrant) + grey: [fill
   ["#88CCEE","#2A86B4","#88CCEE"],["#882255","#882255","#D46A9C"],["#44AA99","#2B8475","#5CC4B2"],["#999933","#6F6F1C","#BDBD4C"],
   ["#AA4499","#96357F","#D07CC2"],["#EE7733","#BF5418","#F29A63"],["#0077BB","#0077BB","#5AAEE6"],["#BBBBBB","#6E6E6E","#BBBBBB"]];
 var cats=(D.categories||[]).map(function(c,i){var pal=PALETTE[i%PALETTE.length],col=c.color;
-  return {key:c.key,label:c.label||c.key,n:i+1,base:col||pal[0],al:col||pal[1],ad:col||pal[2]};});
+  return {key:c.key,label:c.label||c.key,hint:c.hint||"",n:i+1,base:col||pal[0],al:col||pal[1],ad:col||pal[2]};});
 var catBy={};cats.forEach(function(c){catBy[c.key]=c;});
 ann.forEach(function(a){if(a.category!=null&&!catBy[a.category]){console.warn("annotation "+a.id+": unknown category "+a.category);a._nocat=true;}});
+/* options: strings or {label, hint}; top-level option_hints fills hints by label */
+/* the kind glyph becomes a help button that opens a popover with every option's meaning */
+function helpButton(b,opts){var g=b.querySelector(".bh .g");if(!g)return;
+  var btn=el("button",g.className+" help");btn.type="button";btn.innerHTML=g.innerHTML;btn.setAttribute("aria-label","What the options mean");
+  btn.setAttribute("aria-expanded","false");var pop=el("div","helppop");pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","What the options mean");
+  var dl=el("dl","om");opts.forEach(function(o){dl.append(el("dt","",o.label),el("dd","",o.hint||"\u2014"));});pop.append(dl);
+  btn.onclick=function(ev){ev.stopPropagation();var open=pop.hidden;closeHelp();if(open){pop.hidden=false;btn.setAttribute("aria-expanded","true");openHelp=[pop,btn];}};
+  pop.onclick=function(ev){ev.stopPropagation();};g.replaceWith(btn);b.append(pop);}
+var openHelp=null;
+function closeHelp(){if(openHelp){openHelp[0].hidden=true;openHelp[1].setAttribute("aria-expanded","false");openHelp=null;}}
+document.addEventListener("click",function(ev){if(openHelp&&!openHelp[0].contains(ev.target))closeHelp();},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&openHelp){var bt=openHelp[1];closeHelp();bt.focus();ev.stopImmediatePropagation();}},true);
+function optList(a){var H=D.option_hints||{};return (a.options||D.options||[]).map(function(o){
+  return typeof o==="string"?{label:o,hint:H[o]||""}:{label:o.label,hint:o.hint||H[o.label]||""};});}
 function catOf(a){return a&&!a._nocat&&a.category!=null?catBy[a.category]:null;}
 function catVars(n,c){n.classList.add("cat");n.style.setProperty("--al",c.al);n.style.setProperty("--ad",c.ad);
   n.style.setProperty("--cl","color-mix(in srgb, "+c.base+" 30%, transparent)");n.style.setProperty("--cd","color-mix(in srgb, "+c.ad+" 30%, transparent)");}
@@ -4083,11 +4129,13 @@ function bubble(a){
   if(a.body)b.append(el("p","bb",a.body));
   if(a.fields){var dl=el("dl","kv");Object.keys(a.fields).forEach(function(f){dl.append(el("dt","",f),el("dd","",String(a.fields[f])));});b.append(dl);}
   if(!isMeta(a)){
-    var ans=el("div","ans"),opts=a.options||D.options||[];
-    if(opts.length){var row=el("div","opts");row.setAttribute("role","group");row.setAttribute("aria-label","Choice");
-      opts.forEach(function(o){var bt=el("button","opt",o);bt.type="button";bt.dataset.v=o;
+    var ans=el("div","ans"),opts=optList(a),hinted=opts.some(function(o){return o.hint;});
+    if(opts.length){var row=el("div","opts"+(hinted?" hinted":""));row.setAttribute("role","group");row.setAttribute("aria-label","Choice");
+      opts.forEach(function(oo){var o=oo.label,bt=el("button","opt",o);bt.type="button";bt.dataset.v=o;
+        if(oo.hint){var tip=el("span","oh",oo.hint);tip.setAttribute("aria-hidden","true");bt.append(tip);bt.setAttribute("aria-description",oo.hint);}
         bt.onclick=function(ev){ev.stopPropagation();var cur=state.answers[a.id]||{};
-          setAnswer(a.id,{choice:cur.choice===o?null:o});};row.append(bt);});ans.append(row);}
+          setAnswer(a.id,{choice:cur.choice===o?null:o});};row.append(bt);});ans.append(row);
+      if(hinted)helpButton(b,opts);}
     var ta=el("textarea","note");ta.placeholder="Note (optional)";ta.setAttribute("aria-label","Note on "+a.title);ta.rows=2;
     ta.oninput=function(){setAnswer(a.id,{note:ta.value},true);};
     ta.onclick=function(ev){ev.stopPropagation();};
@@ -4148,13 +4196,18 @@ function syncCat(){$("cs-reset").hidden=!Object.keys(hiddenCat).some(function(k)
 cats.forEach(function(c){
   var n=ann.filter(function(a){return catOf(a)===c;}).length;catBtns[c.key]=[];
   [[legend,"lg"],[$("catfilters"),"mrow"]].forEach(function(t){
-    var b=el("button",t[1]);b.type="button";b.setAttribute("aria-pressed","true");b.title=c.label+": show or hide";
+    var b=el("button",t[1]);b.type="button";b.setAttribute("aria-pressed","true");b.title=c.hint?c.label+": "+c.hint:c.label+": show or hide";
     var sw=el("span","sw");catVars(sw,c);sw.classList.remove("cat");sw.setAttribute("aria-hidden","true");
-    b.append(sw,el("span",t[1]==="lg"?"t":"lab",c.n+" "+c.label),el("span","n",String(n)));
+    var lb=el("span",t[1]==="lg"?"t":"lab",c.n+" "+c.label);
+    if(c.hint&&t[1]==="mrow"){lb.append(el("span","sub2",c.hint));}
+    b.append(sw,lb,el("span","n",String(n)));
     b.onclick=function(ev){ev.stopPropagation();hiddenCat[c.key]=!hiddenCat[c.key];syncCat();
       if(active&&off(byId[active]))select(null);paint();layout();};
     t[0].append(b);catBtns[c.key].push(b);});
 });
+(function(){var seen={},dl=$("om");ann.forEach(function(a){if(isMeta(a))return;optList(a).forEach(function(o){
+  if(o.hint&&!seen[o.label]){seen[o.label]=1;dl.append(el("dt","",o.label),el("dd","",o.hint));}});});
+  if(dl.children.length)$("omsec").hidden=false;})();
 if(cats.length){$("catsec").hidden=false;$("cat-btn").hidden=false;}
 var stripOn=true;try{stripOn=localStorage.getItem("doc-review:legend")!=="hidden";}catch(e){}
 function setStrip(on){stripOn=on;if(!cats.length)return;$("catstrip").hidden=!on;$("cat-btn").setAttribute("aria-pressed",String(on));
@@ -4207,7 +4260,7 @@ document.addEventListener("keydown",function(ev){
   if(typing){if(ev.key==="Escape")t.blur();return;}
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
   if(ev.key==="j"||ev.key==="n"||ev.key==="ArrowDown"&&menuOpen()){ev.preventDefault();step(1);}else if(ev.key==="k"||ev.key==="p"||ev.key==="ArrowUp"&&menuOpen()){ev.preventDefault();step(-1);}
-  else if(/^[1-9]$/.test(ev.key)&&active&&!isMeta(byId[active])){var oa=byId[active],os=oa.options||D.options||[],ch=os[+ev.key-1];
+  else if(/^[1-9]$/.test(ev.key)&&active&&!isMeta(byId[active])){var oa=byId[active],os=optList(oa),ch=os[+ev.key-1]&&os[+ev.key-1].label;
     if(ch){ev.preventDefault();if(ev.repeat)return;var cu=state.answers[active]||{};if(cu.choice!==ch)setAnswer(active,{choice:ch});}}
   else if(ev.key==="m"){toggleMenu();}
   else if(ev.key==="l"&&cats.length){setStrip(!stripOn);}
