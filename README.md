@@ -25,8 +25,10 @@ Guide for new projects (send them here): **`https://$REVIEW_DOMAIN/docs`**. Mach
 R=/work/reviewserver/bin/review       # or: ln -s /work/reviewserver/bin/review ~/.local/bin/
 $R link mkb /work/media_keyboard/review     # static folder  → https://mkb.$REVIEW_DOMAIN/
 $R app  iknos 8740                          # running server → https://iknos.$REVIEW_DOMAIN/
+$R app  gq 8800 --kind dashboard            # section: review (default) | dashboard | log
 $R link mkb-pr12 /work/media_keyboard-wt/review   # a branch/worktree gets its own name
-$R ls | rm NAME | url NAME | port
+$R kind NAME review|dashboard|log | done NAME | reopen NAME
+$R ls | rm NAME | url NAME | port | prune [--done]
 ```
 
 Live within ~3 s. Put the one `review link …` line in the project's README.
@@ -82,6 +84,7 @@ Config changes (`hub/Caddyfile`, `hub/run.sh`) are read from NFS: edit, then res
 | `bin/review` | the CLI projects use |
 | `sites/<name>` | symlink → served folder (static) |
 | `apps/<name>` | one line `host:port` (proxied) |
+| `meta/<name>` | optional key=value metadata (`kind`, `status`, `done_at`) |
 | `hub/docs.html` | the /docs guide page |
 | `hub/Caddyfile`, `hub/run.sh` | hub config; `run.sh` generates app routes + index and hot-reloads |
 | `compose.yaml` | Portainer stack (values from env) |

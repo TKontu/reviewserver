@@ -4,6 +4,8 @@ traefik/50-review.yml
 # Live registry, written by projects with bin/review. Not config.
 sites/*
 apps/*
+meta/*
 !sites/.gitkeep
 !apps/.gitkeep
+!meta/.gitkeep
 *.local.md

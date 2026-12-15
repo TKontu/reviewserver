@@ -24,7 +24,8 @@ The CLI won't let you take a name that's already registered.</p>
 
 <h2>2a. Static files (HTML, three.js viewers, built sites)</h2>
 <pre><code>/work/reviewserver/bin/review link mkb /work/media_keyboard/review
-# → https://mkb.__DOMAIN__/</code></pre>
+# → https://mkb.__DOMAIN__/
+# Optional section: --kind review (default), dashboard, or log</code></pre>
 <ul>
 <li>The folder must be under <code>/work</code>. It's served live: rebuild, then reload the page.</li>
 <li>The site sits at the root of its hostname, so build with base <code>/</code>. Absolute paths like <code>/assets/…</code> work.</li>
@@ -35,7 +36,7 @@ The CLI won't let you take a name that's already registered.</p>
 <h2>2b. A running server (dev server, page with an API)</h2>
 <pre><code>PORT=$(/work/reviewserver/bin/review port)        # a free port, 8800–8899
 my-server --host 0.0.0.0 --port $PORT              # on the devbox
-/work/reviewserver/bin/review app myproj $PORT
+/work/reviewserver/bin/review app myproj $PORT     # add --kind dashboard or --kind log if not a review
 # → https://myproj.__DOMAIN__/  (requests are forwarded to devbox:$PORT)</code></pre>
 <ul>
 <li>Listen on <code>0.0.0.0</code>, not <code>127.0.0.1</code>.</li>
@@ -57,21 +58,28 @@ my-server --host 0.0.0.0 --port $PORT              # on the devbox
 <tr><td>Many short items to label or decide (one card at a time, tap or number keys, export)</td><td><code>/work/reviewserver/templates/label-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/label-review/">label-review</a></td></tr>
 </table>
 
-<h2>Cleaning up</h2>
+<h2>Sections and cleaning up</h2>
+<p>The index groups sites into four sections: <b>Pending reviews</b> (default), <b>Completed reviews</b>, <b>Dashboards</b>, and <b>Development logs</b>.
+Pass <code>--kind review|dashboard|log</code> when registering, or change an existing site with <code>review kind NAME KIND</code>.</p>
+<p>When a review is finished, run <code>review done NAME</code> to move it to <b>Completed reviews</b> (use <code>review reopen NAME</code> to undo).
+Completed reviews are unregistered automatically after 7 days (configurable via <code>DONE_TTL_DAYS</code>) by <code>review prune</code>, which also runs quietly on every <code>review</code> command; run <code>review prune --done</code> to clear all completed reviews immediately. Only the hub entry is removed—project files are never touched.</p>
 <p>When you delete a worktree or finish with a review site, run <code>review rm NAME</code> in the same step. Prefer one stable name per project (re-link it to the current worktree) over a new name per task.
-Entries whose folder is gone are removed automatically after an hour (<code>review prune</code>, which also runs on every <code>review</code> command), and the index never lists them.
-Sites named <code>&lt;project&gt;-&lt;suffix&gt;</code> are grouped under <code>&lt;project&gt;</code>; projects idle for over 14 days move to "Older".</p>
+Entries whose folder is gone are removed automatically after an hour, and the index never lists them.
+Pending reviews named <code>&lt;project&gt;-&lt;suffix&gt;</code> are grouped under <code>&lt;project&gt;</code>; pending reviews idle for over 14 days fold under "Older pending".</p>
 
 <h2>CLI reference</h2>
 <table>
 <tr><th>Command</th><th>Effect</th></tr>
-<tr><td><code>review link NAME DIR</code></td><td>serve DIR as static files</td></tr>
-<tr><td><code>review app NAME PORT [HOST]</code></td><td>forward requests to HOST:PORT (HOST defaults to <code>devbox</code>)</td></tr>
+<tr><td><code>review link NAME DIR [--kind K]</code></td><td>serve DIR as static files (<code>K</code>: <code>review</code>, <code>dashboard</code>, <code>log</code>)</td></tr>
+<tr><td><code>review app NAME PORT [HOST] [--kind K]</code></td><td>forward requests to HOST:PORT (HOST defaults to <code>devbox</code>)</td></tr>
+<tr><td><code>review kind NAME review|dashboard|log</code></td><td>move an existing site to another index section</td></tr>
+<tr><td><code>review done NAME</code></td><td>mark a review completed (auto-pruned after 7 days)</td></tr>
+<tr><td><code>review reopen NAME</code></td><td>move a completed review back to pending</td></tr>
 <tr><td><code>review rm NAME</code></td><td>unregister (only the entry; your files are left alone)</td></tr>
-<tr><td><code>review ls</code></td><td>list everything registered</td></tr>
+<tr><td><code>review ls</code></td><td>list everything registered with its section/status</td></tr>
 <tr><td><code>review url NAME</code></td><td>print the URL</td></tr>
 <tr><td><code>review port</code></td><td>print a free app port</td></tr>
-<tr><td><code>review prune</code></td><td>remove entries whose folder is gone</td></tr>
+<tr><td><code>review prune [--done]</code></td><td>remove broken links and expired completed reviews (<code>--done</code>: all completed)</td></tr>
 <tr><td><code>--force</code></td><td>replace a name that's already registered (only on purpose)</td></tr>
 </table>
 
@@ -79,10 +87,10 @@ Sites named <code>&lt;project&gt;-&lt;suffix&gt;</code> are grouped under <code>
 <table>
 <tr><th>URL</th><th>Returns</th></tr>
 <tr><td><a href="/">/</a></td><td>index of registered sites (HTML)</td></tr>
-<tr><td><a href="/sites.json">/sites.json</a></td><td><code>{"domain", "sites": [{"name", "type": "static"|"app", "target", "url", "ok"}]}</code></td></tr>
+<tr><td><a href="/sites.json">/sites.json</a></td><td><code>{"domain", "sites": [{"name", "type", "kind", "status"?, "done_at"?, "target", "url", "ok", "updated"}]}</code></td></tr>
 <tr><td><a href="/docs">/docs</a></td><td>this page</td></tr>
 <tr><td><code>/_health</code></td><td><code>ok</code> (on any hostname)</td></tr>
 </table>
-<p class="muted">Registration happens through files in <code>/work/reviewserver/{sites,apps}</code>, written by the CLI, so there's no HTTP endpoint for it.
+<p class="muted">Registration happens through files in <code>/work/reviewserver/{sites,apps,meta}</code>, written by the CLI, so there's no HTTP endpoint for it.
 Details: <code>/work/reviewserver/README.md</code>.</p>
 </body></html>
