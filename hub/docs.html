@@ -77,17 +77,20 @@ Pending reviews named <code>&lt;project&gt;-&lt;suffix&gt;</code> are grouped un
 <tr><td><code>review reopen NAME</code></td><td>move a completed review back to pending</td></tr>
 <tr><td><code>review rm NAME</code></td><td>unregister (only the entry; your files are left alone)</td></tr>
 <tr><td><code>review ls</code></td><td>list everything registered with its section/status</td></tr>
+<tr><td><code>review answers [NAME [PAGE|--latest]]</code></td><td>list or download JSON answers submitted on static review pages</td></tr>
 <tr><td><code>review url NAME</code></td><td>print the URL</td></tr>
 <tr><td><code>review port</code></td><td>print a free app port</td></tr>
 <tr><td><code>review prune [--done]</code></td><td>remove broken links and expired completed reviews (<code>--done</code>: all completed)</td></tr>
 <tr><td><code>--force</code></td><td>replace a name that's already registered (only on purpose)</td></tr>
 </table>
 
-<h2>Read-only endpoints</h2>
+<h2>Read-only endpoints &amp; answers API</h2>
 <table>
 <tr><th>URL</th><th>Returns</th></tr>
 <tr><td><a href="/">/</a></td><td>index of registered sites (HTML)</td></tr>
 <tr><td><a href="/sites.json">/sites.json</a></td><td><code>{"domain", "sites": [{"name", "type", "kind", "status"?, "done_at"?, "target", "url", "ok", "updated"}]}</code></td></tr>
+<tr><td><a href="/api/answers">/api/answers</a></td><td>all static sites with stored review answers (<code>/api/answers/&lt;site&gt;</code>, <code>/api/answers/&lt;site&gt;/&lt;page&gt;</code>)</td></tr>
+<tr><td><code>https://&lt;site&gt;.__DOMAIN__/api/answers</code></td><td>list submitted pages for a static site; <code>/api/answers/&lt;page&gt;</code> returns 204 (none yet) or 200 JSON; <code>POST /api/submit/&lt;page&gt;</code> saves answers (used automatically by <code>doc-review</code> and <code>label-review</code>)</td></tr>
 <tr><td><a href="/docs">/docs</a></td><td>this page</td></tr>
 <tr><td><code>/_health</code></td><td><code>ok</code> (on any hostname)</td></tr>
 </table>

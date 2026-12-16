@@ -31,12 +31,35 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
 
+  answers:
+    image: python:3.12-alpine
+    container_name: review-answers
+    restart: unless-stopped
+    command: ["python3", "/work/reviewserver/hub/answers.py"]
+    environment:
+      ANSWERS_DIR: /data
+      PORT: "8080"
+    volumes:
+      - work:/work:ro
+      - answers:/data
+    networks: [default]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/_health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
 networks:
   devbox:
     external: true
     name: ${DEVBOX_NETWORK:?set DEVBOX_NETWORK}
 
 volumes:
+  # Persisted answers submitted from static doc-review / label-review pages.
+  answers:
   # The NFS export the devbox mounts as /work. Read-only here.
   work:
     driver: local

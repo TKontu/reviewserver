@@ -34,6 +34,16 @@
 		file_server
 	}
 
+	@index_api {
+		vars {site} _index
+		path /api/answers /api/answers/*
+	}
+	handle @index_api {
+		reverse_proxy answers:8080 {
+			header_up X-Review-Site _index
+		}
+	}
+
 	@index vars {site} _index
 	handle @index {
 		root * /srv/gen
@@ -42,7 +52,15 @@
 	}
 
 	# Static sites. No per-site config: the hostname picks the folder.
+	# Shared answers store serves /api/answers* and /api/submit* for doc-review / label-review pages.
 	handle {
+		@api path /api/answers /api/answers/* /api/submit/*
+		handle @api {
+			reverse_proxy answers:8080 {
+				header_up X-Review-Site {site}
+			}
+		}
+
 		@hidden path */.*
 		error @hidden 404
 

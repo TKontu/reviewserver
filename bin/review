@@ -8,6 +8,7 @@
 #   review reopen NAME                     move a completed review back to pending
 #   review rm   NAME                       unregister (only the entry; never touches the project's files)
 #   review ls                              everything registered
+#   review answers [NAME [PAGE|--latest]]  fetch submitted JSON answers from the hub
 #   review url  NAME                       print the URL
 #   review port                            suggest a free app port (8800-8899) not claimed by another app
 #   review prune [--done]                  remove broken links and expired completed reviews (--done: all completed)
@@ -33,12 +34,14 @@ check_kind() { [[ $1 =~ $KIND_RE ]] || die "bad kind '$1': use review, dashboard
 
 force=0
 prune_done=0
+latest_flag=0
 kind_arg=""
 args=()
 while [[ $# -gt 0 ]]; do
 	case $1 in
 	-f|--force) force=1 ;;
 	--done) prune_done=1 ;;
+	--latest) latest_flag=1 ;;
 	-k|--kind)
 		[[ $# -ge 2 ]] || die "--kind requires a value (review, dashboard, log)"
 		kind_arg=$2; shift ;;
@@ -219,6 +222,36 @@ ls)
 	done | sort
 	echo "index: https://$DOMAIN/"
 	;;
+answers)
+	[[ $# -le 3 ]] || die "usage: review answers [NAME [PAGE|--latest]]"
+	if [[ $# == 1 ]]; then
+		curl -fsS "${REVIEW_API_BASE:-https://$DOMAIN}/api/answers"
+	elif [[ $# == 2 ]]; then
+		check_name "$2"
+		base=${REVIEW_API_BASE:-https://$2.$DOMAIN}
+		if [[ $latest_flag == 1 ]]; then
+			pid=$(curl -fsS "$base/api/answers" | python3 -c 'import json,sys; p=json.load(sys.stdin).get("pages",[]); print(p[0]["page_id"] if p else "")')
+			[[ -n $pid ]] || die "no answers submitted yet for '$2'"
+			curl -fsS "$base/api/answers/$pid"
+		else
+			curl -fsS "$base/api/answers"
+		fi
+	else
+		check_name "$2"
+		base=${REVIEW_API_BASE:-https://$2.$DOMAIN}
+		code=$(curl -sS -o /tmp/review-ans.$$ -w '%{http_code}' "$base/api/answers/$3")
+		if [[ $code == 200 ]]; then
+			cat /tmp/review-ans.$$
+			rm -f /tmp/review-ans.$$
+		elif [[ $code == 204 || $code == 404 ]]; then
+			rm -f /tmp/review-ans.$$
+			die "no answers submitted yet for '$2/$3'"
+		else
+			rm -f /tmp/review-ans.$$
+			die "failed to fetch answers for '$2/$3' (HTTP $code)"
+		fi
+	fi
+	;;
 url)
 	[[ $# == 2 ]] || die "usage: review url NAME"
 	url "$2"
@@ -232,7 +265,7 @@ prune)
 	prune
 	;;
 *)
-	sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
 	[[ -z ${1:-} || $1 == -h || $1 == --help || $1 == help ]] || exit 1
 	;;
 esac

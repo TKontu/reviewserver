@@ -28,7 +28,7 @@ $R app  iknos 8740                          # running server → https://iknos.$
 $R app  gq 8800 --kind dashboard            # section: review (default) | dashboard | log
 $R link mkb-pr12 /work/media_keyboard-wt/review   # a branch/worktree gets its own name
 $R kind NAME review|dashboard|log | done NAME | reopen NAME
-$R ls | rm NAME | url NAME | port | prune [--done]
+$R ls | answers [NAME [PAGE|--latest]] | rm NAME | url NAME | port | prune [--done]
 ```
 
 Live within ~3 s. Put the one `review link …` line in the project's README.
@@ -52,8 +52,11 @@ Live within ~3 s. Put the one `review link …` line in the project's README.
 - **One bad entry cannot take the hub down.** The hub validates names and upstreams, skips invalid
   entries, and loads a new config only after `caddy validate` accepts it. Otherwise it keeps the
   last good one.
-- **Static review does not depend on any dev process.** The hub reads the files from NFS itself. A
-  crashed app server gives a 502 with an explanation, on its own hostname only.
+- **Static review does not depend on any dev process.** The hub reads the files from NFS itself, and
+  a built-in `answers` sidecar persists feedback submitted from static `doc-review` and `label-review`
+  pages (`/api/answers`, `/api/submit`) so agents can fetch answers directly (`review answers NAME --latest`
+  or `GET https://NAME.$REVIEW_DOMAIN/api/answers/<page>`). A crashed app server gives a 502 with an
+  explanation, on its own hostname only.
 - **No devbox IPs.** The hub joins the devbox's Docker network and dials `devbox:<port>` by name,
   so recreating the devbox no longer breaks anything.
 - No auth, by design: Traefik's `lan-only` allowlist (LAN + WireGuard) is the boundary.
@@ -86,7 +89,7 @@ Config changes (`hub/Caddyfile`, `hub/run.sh`) are read from NFS: edit, then res
 | `apps/<name>` | one line `host:port` (proxied) |
 | `meta/<name>` | optional key=value metadata (`kind`, `status`, `done_at`) |
 | `hub/docs.html` | the /docs guide page |
-| `hub/Caddyfile`, `hub/run.sh` | hub config; `run.sh` generates app routes + index and hot-reloads |
+| `hub/Caddyfile`, `hub/run.sh`, `hub/answers.py` | hub config, reloader + index generator, and shared answers backend for static reviews |
 | `compose.yaml` | Portainer stack (values from env) |
 | `.env.example` | every site-specific value; copy to `.env` |
 | `bin/render-traefik` | fills the Traefik template from `.env` |

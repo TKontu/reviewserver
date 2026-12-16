@@ -740,11 +740,12 @@ function push(){clearTimeout(pt);pt=setTimeout(function(){
   .then(function(r){if(!r.ok)throw 0;sync("Saved to server "+new Date().toTimeString().slice(0,5));})
   .catch(function(){sync("Saved in this browser (server unreachable)");})
   .then(function(){busy=false;if(again){again=false;push();}});},900);}
+function flushLocal(){if(server&&Object.keys(S.answers).length)push();}
 function detectServer(){
   if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   var m=/^\/p\/([A-Za-z0-9._-]+)\/?$/.exec(location.pathname),pid=m?m[1]:D.id;
   fetch("/api/answers/"+encodeURIComponent(pid),{cache:"no-store"}).then(function(r){
-    if(r.status===204){server=pid;sync("Connected to review server");return;}
+    if(r.status===204){server=pid;sync("Connected to review server");flushLocal();return;}
     if(!r.ok||!/json/.test(r.headers.get("Content-Type")||""))return;
     return r.json().then(function(j){server=pid;
       (j&&Array.isArray(j.rows)?j.rows:[]).forEach(function(row){var it=byKey[row.key];if(!it)return;var mine=S.answers[row.key];
@@ -753,7 +754,7 @@ function detectServer(){
         var a={at:row.answered_at||undefined};if(hasValue(row.answer))a.value=row.answer;if(row.note)a.note=row.note;if(row.flag)a.flag=true;
         if(row.confidence)a.confidence=row.confidence;if(row.saw_suggestion)a.saw_suggestion=row.saw_suggestion;S.answers[row.key]=a;});
       try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}
-      render();sync("Connected to review server");});
+      render();sync("Connected to review server");flushLocal();});
   }).catch(function(){});
 }
 
