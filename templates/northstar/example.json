@@ -1,0 +1,24 @@
+{
+  "schema": "northstar/1",
+  "goal": "Nine out of ten support questions get a correct, sourced answer without a human hand-off.",
+  "metric": {"name": "Correct sourced answers", "unit": "%", "direction": "up", "short": "Answered"},
+  "target": {"value": 90, "by": "2027-03-31"},
+  "baseline": {"value": 41, "date": "2026-10-01", "note": "First benchmark run"},
+  "current": {"date": "2026-12-14", "numerator": 158, "denominator": 220},
+  "history": [
+    {"date": "2026-10-01", "value": 41},
+    {"date": "2026-10-20", "value": 48.6},
+    {"date": "2026-11-05", "value": 55.0},
+    {"date": "2026-11-19", "value": 61.4},
+    {"date": "2026-12-01", "value": 66.8},
+    {"date": "2026-12-14", "numerator": 158, "denominator": 220}
+  ],
+  "slices": [
+    {"id": "billing", "label": "Billing questions", "numerator": 71, "denominator": 84},
+    {"id": "setup", "label": "Setup questions", "numerator": 62, "denominator": 90},
+    {"id": "outage", "label": "Outage questions", "numerator": 25, "denominator": 46, "note": "Needs the status feed"}
+  ],
+  "basis": {"method": "Benchmark of 220 frozen questions; an LLM judge checks each answer against its source, and a support lead spot-checks 10 %.", "by": "mixed", "experts": 1, "confidence": "medium"},
+  "sources": [{"label": "Benchmark run 14", "ref": "runs/bench-14/summary.json"}],
+  "status": {"mode": "derived"}
+}
