@@ -1,115 +1,102 @@
-# devlog: project development log template (`devlog/1`)
+# devlog: project dev log (`devlog/2`)
 
-A reverse-chronological development log with the project's north star at the top, in the doc-review
-family: the same 52 px top line, Inter and Source Serif 4, colours, theme toggle, margin bubbles,
-dense mode, phone bottom sheet and Review menu as `../doc-review/`. The operator can comment on any
-entry or paragraph and answer each entry's asks in the right margin.
+One page that answers four questions for the operator, in this order:
+
+1. **Are we getting closer to the goal?** One north-star line: the goal, the current value against the
+   target with the change since the last measurement, a small trend line and the status as a word.
+   Breached guardrails and metric-check warnings show under it; method and source sit behind "How measured".
+2. **What do you need from me?** Open asks from all entries, collected at the top. Each is answered with
+   a choice and an optional note, in the right margin on wide screens and under the question otherwise.
+3. **What's blocked or at risk?** One line each, only when there is something.
+4. **What changed?** The newest entries (2 by default) open: date and id, one headline sentence of
+   outcome, at most 3 points, links to the evidence. Older entries fold to one line. Entries newer than the
+   operator's previous visit are marked "new".
+
+Same type and colours as the templates front page (`../index.html`): Inter, 52 px top line, paper on a
+light background, dark mode from the system setting.
 
 ```
-index.html          the template (one file; example data inside, invented)
-mkdevlog.py         devlog/1 JSON or Markdown → page (Python 3.8+, no dependencies)
-devlog.example.json the example data as a file
-example.md          the Markdown input form
-figs/               example figure
-../northstar/       the north-star schema (northstar/1) and its validator
+index.html           the template (one file; invented example data inside)
+mkdevlog.py          devlog/2 or devlog/1 JSON, or Markdown -> page (Python 3.8+, no dependencies)
+devlog.example.json  the example data as a file
+example.md           the Markdown input form
+../northstar/        the north-star schema (northstar/2), its rules and validator
 ```
-
-Preview: `review link review-templates /work/reviewserver/templates`, then open `/devlog/`.
 
 ## Making a page
 
 ```bash
-python3 mkdevlog.py devlog.json -o review/devlog/index.html     # or devlog.md
+python3 mkdevlog.py devlog.json -o review/devlog/index.html     # or devlog.md; --check to validate only
 review link myproj-log review/devlog --kind log
 ```
 
-`mkdevlog.py` checks the input (and the north star with `../northstar/validate.py`), embeds a north star
-given as a path, and writes the page. Or copy `index.html`, replace the JSON in
-`<script id="devlog-data">` (or leave it empty and put `devlog.json` next to the page). Generate the JSON
-from your own pipeline; do not edit the template part per project.
+`mkdevlog.py` checks the log, reads a north star given as a path, runs `../northstar/validate.py` on it and
+embeds it together with its warnings. Warnings on the log itself (activity headlines, long points, more
+than 3 points) are printed, not shown on the page.
 
-## JSON schema (`devlog/1`)
+## Schema (`devlog/2`)
 
 ```jsonc
 {
-  "schema": "devlog/1",
-  "id": "myproj-devlog",            // localStorage key and answers page id: keep it stable
-  "project": {"name": "myproj", "title": "…", "summary": "…", "updated": "2026-12-14",
-              "links": [{"label": "Repository", "href": "https://…"}]},
-  "northstar": "docs/metrics/north-star.json",   // a northstar/1 object, or a path to one
-  "backlog": {                      // four disjoint counts; give the ones you have
-    "open": 38, "in_progress": 6, "blocked": 3, "done": 121,
-    "source": "todo.md", "as_of": "2026-12-14", "period": "rounds", "note": "optional",
-    "history": [{"date": "2026-12-08", "added": 5, "closed": 9}]   // optional, oldest first
-  },
-  "tags": [{"key": "eval", "label": "Evaluation"}],   // optional labels for entry tags
-  "options": ["Yes", "No", "Later"],                  // default choices for asks
-  "option_hints": {"Later": "…"},                     // optional, as in doc-review
+  "schema": "devlog/2",
+  "id": "myproj-devlog",               // answers page id and localStorage key: keep it stable
+  "project": {"name": "myproj", "title": "…", "updated": "2026-12-14", "links": [{"label": "Repository", "href": "…"}]},
+  "northstar": "docs/metrics/north-star.json",   // northstar/2 object, or a path to one
+  "unfolded": 2,                       // newest entries shown open; the rest fold
+  "options": ["Yes", "No", "Discuss"], // default choices for asks
+  "risks": [{"kind": "blocked", "text": "One line: what, waiting on whom.", "since": "2026-12-09", "entry": "r14"}],
+                                       // kind: blocked | risk
+  "asks": [],                          // optional asks not tied to an entry (same shape as below, plus "entry")
   "entries": [{
-    "id": "r14", "date": "2026-12-14", "kind": "round", "ref": "R14",
-    "title": "Headline that states the finding",
-    "tldr": "One or two sentences. Shown first.",
-    "tags": ["eval"],
-    "body": [
-      {"type": "p", "text": "Paragraph. Inline: **bold**, *italic*, `code`, [label](https://…)."},
-      {"type": "h3" | "li" | "quote" | "code", "text": "…"},
-      {"type": "figure", "src": "figs/x.svg", "alt": "…", "caption": "…"},
-      {"type": "table", "caption": "…", "columns": ["A", "B"], "align": ["left", "right"], "rows": [["1", "2"]]}
-    ],
-    "links": [{"label": "Review page", "href": "https://…"}],
-    "asks": [{"id": "q1", "title": "Question for the operator?", "body": "Context.",
-              "options": ["A", {"label": "B", "hint": "what B means"}], "kind": "question" | "decision",
-              "status": "open" | "decided"}]
+    "id": "r14", "date": "2026-12-14", "ref": "R14",
+    "headline": "One sentence on the outcome, not the activity.",
+    "points": ["At most three.", "Inline: **bold**, `code`, [label](https://…)."],
+    "links": [{"label": "Review page", "href": "https://…"}, {"label": "PR 212", "href": "https://…"}],
+    "asks": [{"id": "stale", "title": "Question?", "body": "One line of context.",
+              "options": ["A", "B", {"label": "C", "hint": "tooltip"}], "status": "open"}]   // "decided" hides it
   }]
 }
 ```
 
-Entries are sorted newest first by date. Text is inserted as text; the only markup is the inline set above
-(links: http(s), relative and `#` only).
+Written by mkdevlog: `northstar` (embedded, upgraded to northstar/2) and `northstar_checks` (warnings).
+
+**Changed from `devlog/1`** (schema bumped): `title` + `tldr` + `body` became `headline` + `points`;
+`backlog`, `tags`, `option_hints`, `kind`, paragraph comments, figures and tables are gone; `risks`,
+top-level `asks` and `unfolded` are new. `mkdevlog.py` still reads devlog/1: `title` (or the first sentence
+of `tldr`) becomes the headline, the TL;DR and list items become points (first 3), and the rest is dropped.
 
 ### Markdown input
 
-A JSON front matter (or flat `key: value` lines, `project.name: x`) between `---` lines, then one
-`## date · ref · headline` per entry with `tags:`, `TL;DR:`, paragraphs, `- ` items, `### ` subheads,
-`![caption](src)`, Markdown tables, `Links: [a](…), [b](…)` and asks as
-`? Question? [Option A | Option B]` with an optional indented context line. See `example.md`.
-
-## Answers and comments
-
-Kept in `localStorage["devlog:<id>"]`. When served by the review hub, the page probes
-`GET /api/answers/<id>`; a 204 or JSON means the shared answers backend is there, and every change is also
-sent with `POST /api/submit/<id>` (newer server answers are merged in on load). Read them with
-`review answers NAME <id>`. **Export** in the Review menu downloads the same object:
-
-```json
-{"schema": "devlog-answers/1", "devlog_id": "…", "exported_at": "…",
- "answers":  {"a:r14:freshness": {"entry": "r14", "ask": "freshness", "title": "…", "status": "decided",
-                                 "choice": "Separate flag", "note": "…", "at": "…"}},
- "comments": {"r14.2": {"entry": "r14", "block": "r14.2", "excerpt": "…", "note": "…", "at": "…"}}}
+```
+---
+{"id": "myproj-devlog", "project": {"name": "myproj"}, "northstar": "docs/metrics/north-star.json"}
+---
+! Blocked: one line.                         (before the first entry; "! Risk: …" for a risk)
+## 2026-12-14 · R14 · One sentence on the outcome.
+- a point
+Links: [Review page](https://…), [PR 212](https://…)
+? Question? [Option A | Option B | Later]
+  Optional context line.
 ```
 
-Block ids are `<entry id>.<index in body>` (or the block's own `id`), and `<entry id>.tldr`. Keep the body
-order stable for entries that already have comments.
+## Answers
 
-## Layout and interaction
+Kept in `localStorage["devlog:<id>"]`. On the review hub the page also probes `GET /api/answers/<id>` and
+sends every change with `POST /api/submit/<id>`; read them with `review answers NAME <id>`. **Export
+answers** in the top line downloads the same object:
 
-- **Paper:** kicker, title, summary and meta; the **north-star card** (big current value against the
-  target, a bar with target and baseline marks, a sparkline of the history with the target dashed,
-  slices, the basis line with who measured it and the confidence, a status chip with text, shape and
-  colour); the **backlog strip** (counts, a stacked bar, added and closed per period); then the
-  **entries**: date line (date, ref, kind, tags), headline, TL;DR, body, review links, and "Asks for the
-  operator" as question highlights.
-- **Right margin:** ask bubbles (choices plus a note, as in doc-review) and comment bubbles, level with
-  their text, stacked without overlap; the selected one is pinned to its line; dense mode folds them.
-- **Comments:** a comment button appears in the paper's right gutter when hovering any paragraph,
-  list item, figure, table or TL;DR; a commented block keeps a tinted background and a filled button.
-  `c` comments on the entry in view. On a phone, tap a paragraph.
-- **Left margin (≥ 1241 px):** a contents rail by month and date with a count of unanswered asks; it
-  follows the scroll. Narrower: the Contents button in the top line.
-- **Review menu:** counts, previous/next, **unanswered asks** (click to jump), **tag filters**,
-  Asks/Comments filters, Export, save status, keys.
-- **Phone (≤ 760 px):** no margins; asks and comments open in the bottom sheet.
-- Keys: `j`/`k` next/previous ask or comment, `1`–`9` choose, `c` comment, `t` contents, `m` menu, `Esc`.
+```json
+{"schema": "devlog-answers/1", "devlog_id": "…", "exported_at": "…", "comments": {},
+ "answers": {"a:r14:stale": {"entry": "r14", "ask": "stale", "title": "…", "status": "decided",
+                             "choice": "Flag separately", "note": "…", "at": "…"}}}
+```
 
-Keep the doc-review design rules: one minimal top line, tools in the Review menu, bubbles in the margin,
-colour never the only cue, text inserted as text.
+Keys are `a:<entry id>:<ask id>` (`a:_:<ask id>` for top-level asks), as in devlog/1.
+
+## Design rules
+
+- Sans only (Inter), tabular figures for numbers; the front page's colours. No pills, badges, icons or
+  coloured boxes; status is a word, colour only repeats it.
+- Nothing on the page that does not answer one of the four questions. Source paths, method and guardrails
+  within their limits go behind "How measured".
+- Text is inserted as text; the only markup is the inline set above (links: http(s), relative and `#`).

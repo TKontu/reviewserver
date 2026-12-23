@@ -1,29 +1,27 @@
 #!/usr/bin/env python3
-"""Turn a devlog/1 file (JSON, or Markdown with front matter) into a devlog page. Python 3.8+, no dependencies.
+"""Turn a dev log (devlog/2 JSON, older devlog/1 JSON, or Markdown) into a devlog page.
+Python 3.8+, no dependencies.
 
-    python3 mkdevlog.py devlog.json  -o out/index.html
-    python3 mkdevlog.py devlog.md    -o out/index.html
-    python3 mkdevlog.py devlog.md    --json           # print the devlog/1 JSON instead
-    python3 mkdevlog.py devlog.json  --check          # validate only
+    python3 mkdevlog.py devlog.json -o out/index.html
+    python3 mkdevlog.py devlog.md   -o out/index.html
+    python3 mkdevlog.py devlog.md   --json          # print the normalised devlog/2 JSON instead
+    python3 mkdevlog.py devlog.json --check         # validate only; errors exit 1, warnings are printed
 
-The page is index.html next to this script with the data block replaced. A "northstar" given as a path is
-read (relative to the input file), checked with ../northstar/validate.py when it is there, and embedded,
-so the page works on its own. Figures are not copied: put them next to the output page yourself.
+The page is index.html next to this script with its data block replaced. A "northstar" given as a path is
+read (relative to the input file), checked with ../northstar/validate.py and embedded, together with the
+metric-quality warnings, which the page shows under the north star. devlog/1 input is converted (see README).
 
-Markdown input (see README.md):
+Markdown input:
 
     ---
-    {"id": "myproj-devlog", "project": {"name": "myproj", "title": "…"}, "northstar": "docs/north-star.json",
-     "backlog": {"open": 12, "done": 40}}
+    {"id": "myproj-devlog", "project": {"name": "myproj", "title": "…"}, "northstar": "docs/north-star.json"}
     ---
-    ## 2026-12-14 · R14 · Headline that states the finding
-    tags: eval, retrieval
-    TL;DR: One or two sentences.
-
-    Body paragraphs, "- " list items, ![caption](figs/x.svg), Markdown tables, ### subheads.
-    Links: [Review page](https://…), [Another](…)
+    ! Blocked: one line on what is blocked and on whom.       (before the first entry: page-level)
+    ## 2026-12-14 · R14 · One sentence on the outcome
+    - at most three points
+    Links: [Review page](https://…), [PR 212](https://…)
     ? Question for the operator? [Option A | Option B | Later]
-      Optional one-line context for the question.
+      Optional one-line context.
 """
 from __future__ import annotations
 
@@ -36,13 +34,46 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "index.html"
 DATA_RE = re.compile(r'(<script type="application/json" id="devlog-data">)(.*?)(</script>)', re.S)
+SCHEMA = "devlog/2"
+sys.path.insert(0, str(HERE.parent / "northstar"))
+try:
+    import validate as nsv  # type: ignore
+except ImportError:  # the page still renders; status is derived in the browser
+    nsv = None
+
+ACTIVITY_HEAD = re.compile(r"^(ran|run|worked|working|started|continued|added|implemented|refactored|merged|"
+                           r"updated|wrote|investigated|looked|tried|round \d+|increment \d+)\b", re.I)
 
 
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40] or "x"
 
 
-# ---------------------------------------------------------------- Markdown → devlog/1
+def _first_sentence(s: str) -> str:
+    m = re.match(r"(.+?[.!?])(\s|$)", s.strip())
+    return (m.group(1) if m else s).strip()
+
+
+# ---------------------------------------------------------------- Markdown -> devlog/2
+def _ask_line(q: str, n: int) -> dict:
+    opts = None
+    mo = re.search(r"\[([^\]]*\|[^\]]*)\]\s*$", q)
+    if mo:
+        opts = [o.strip() for o in mo.group(1).split("|") if o.strip()]
+        q = q[: mo.start()].strip()
+    a = {"id": f"q{n}", "title": q}
+    if opts:
+        a["options"] = opts
+    return a
+
+
+def _risk_line(s: str) -> dict:
+    m = re.match(r"^!\s*(blocked|risk)\s*:\s*(.*)$", s, re.I)
+    if m:
+        return {"kind": m.group(1).lower(), "text": m.group(2).strip()}
+    return {"kind": "risk", "text": s[1:].strip()}
+
+
 def parse_markdown(text: str) -> dict:
     fm: dict = {}
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.S)
@@ -60,135 +91,108 @@ def parse_markdown(text: str) -> dict:
                         cur = cur.setdefault(p, {})
                     cur[parts[-1]] = v.strip()
         text = text[m.end():]
-    doc = {"schema": "devlog/1", **fm}
+    doc = {"schema": SCHEMA, **fm}
+    chunks = re.split(r"^## ", text, flags=re.M)
+    risks = list(doc.get("risks") or [])
+    for ln in chunks[0].splitlines():
+        if ln.strip().startswith("!"):
+            risks.append(_risk_line(ln.strip()))
+    if risks:
+        doc["risks"] = risks
     entries = []
-    for chunk in re.split(r"^## ", text, flags=re.M)[1:]:
+    for chunk in chunks[1:]:
         head, _, rest = chunk.partition("\n")
         parts = [p.strip() for p in head.split("·")]
-        date = parts[0]
         ref = parts[1] if len(parts) > 2 else ""
-        title = parts[-1] if len(parts) > 1 else ""
-        e: dict = {"id": _slug(ref or date + "-" + title[:20]), "date": date, "title": title, "body": [], "asks": [], "links": []}
+        e: dict = {"id": _slug(ref or parts[0] + "-" + parts[-1][:20]), "date": parts[0],
+                   "headline": parts[-1] if len(parts) > 1 else "", "points": [], "links": [], "asks": []}
         if ref:
             e["ref"] = ref
         lines = rest.splitlines()
-        i, para = 0, []
-
-        def flush():
-            if para:
-                e["body"].append({"type": "p", "text": " ".join(para)})
-                para.clear()
-
+        i = 0
         while i < len(lines):
-            ln = lines[i]
-            s = ln.strip()
-            low = s.lower()
-            if not s:
-                flush()
-            elif re.match(r"^(id|kind|tags):", low):
-                k, v = s.split(":", 1)
-                k = k.lower()
-                e[k] = [t.strip() for t in v.split(",") if t.strip()] if k == "tags" else v.strip()
-            elif low.startswith("tl;dr:"):
-                flush()
-                e["tldr"] = s[6:].strip()
-            elif low.startswith("links:"):
-                flush()
-                for lab, href in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", s):
-                    e["links"].append({"label": lab, "href": href})
+            s = lines[i].strip()
+            if s.lower().startswith("id:"):
+                e["id"] = s[3:].strip()
+            elif s.lower().startswith("links:"):
+                e["links"] += [{"label": lab, "href": h} for lab, h in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", s)]
             elif s.startswith("? "):
-                flush()
-                q = s[2:]
-                opts = None
-                mo = re.search(r"\[([^\]]*\|[^\]]*)\]\s*$", q)
-                if mo:
-                    opts = [o.strip() for o in mo.group(1).split("|") if o.strip()]
-                    q = q[: mo.start()].strip()
-                ask = {"id": f"q{len(e['asks']) + 1}", "title": q}
-                if opts:
-                    ask["options"] = opts
+                a = _ask_line(s[2:], len(e["asks"]) + 1)
                 if i + 1 < len(lines) and lines[i + 1].startswith("  ") and lines[i + 1].strip():
-                    ask["body"] = lines[i + 1].strip()
+                    a["body"] = lines[i + 1].strip()
                     i += 1
-                e["asks"].append(ask)
-            elif s.startswith("### "):
-                flush()
-                e["body"].append({"type": "h3", "text": s[4:]})
+                e["asks"].append(a)
+            elif s.startswith("!"):
+                doc.setdefault("risks", []).append(dict(_risk_line(s), entry=e["id"]))
             elif s.startswith("- ") or s.startswith("* "):
-                flush()
-                e["body"].append({"type": "li", "text": s[2:]})
-            elif s.startswith("> "):
-                flush()
-                e["body"].append({"type": "quote", "text": s[2:]})
-            elif re.match(r"^!\[[^\]]*\]\([^)]+\)$", s):
-                flush()
-                cap, src = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", s).groups()
-                e["body"].append({"type": "figure", "src": src, "caption": cap, "alt": cap})
-            elif s.startswith("|"):
-                flush()
-                rows = []
-                while i < len(lines) and lines[i].strip().startswith("|"):
-                    rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
-                    i += 1
-                i -= 1
-                align = []
-                if len(rows) > 1 and all(re.match(r"^:?-+:?$", c) for c in rows[1]):
-                    align = ["right" if c.endswith(":") and not c.startswith(":") else "left" for c in rows[1]]
-                    rows.pop(1)
-                tb = {"type": "table", "columns": rows[0], "rows": rows[1:]}
-                if any(a == "right" for a in align):
-                    tb["align"] = align
-                e["body"].append(tb)
-            elif s.startswith("```"):
-                flush()
-                code = []
-                i += 1
-                while i < len(lines) and not lines[i].strip().startswith("```"):
-                    code.append(lines[i])
-                    i += 1
-                e["body"].append({"type": "code", "text": "\n".join(code)})
-            else:
-                para.append(s)
+                e["points"].append(s[2:])
+            elif s and not e["points"] and not e.get("headline"):
+                e["headline"] = s
             i += 1
-        flush()
-        if not e["asks"]:
-            del e["asks"]
-        if not e["links"]:
-            del e["links"]
+        for k in ("links", "asks", "points"):
+            if not e[k]:
+                del e[k]
         entries.append(e)
     doc["entries"] = entries
     return doc
 
 
-# ---------------------------------------------------------------- checks
-def check(d: dict) -> list[str]:
-    errs = []
+# ---------------------------------------------------------------- devlog/1 -> devlog/2
+def upgrade(d: dict, notes: list) -> dict:
     if d.get("schema") != "devlog/1":
-        errs.append('schema: must be "devlog/1"')
+        return d
+    notes.append("input is devlog/1: converted (title -> headline; TL;DR and list items -> points; "
+                 "paragraphs, tables and figures dropped; backlog and tags dropped)")
+    out = {k: v for k, v in d.items() if k not in ("backlog", "tags", "option_hints", "entries")}
+    out["schema"] = SCHEMA
+    ents = []
+    for e in d.get("entries", []):
+        n = {k: e[k] for k in ("id", "date", "ref", "links", "asks") if k in e}
+        tl = (e.get("tldr") or "").strip()
+        n["headline"] = e.get("title") or _first_sentence(tl)
+        pts = []
+        if tl and e.get("title"):
+            pts.append(tl)
+        pts += [b.get("text", "") for b in e.get("body", []) if b.get("type") == "li"]
+        if pts:
+            n["points"] = pts[:3]
+        ents.append(n)
+    out["entries"] = ents
+    return out
+
+
+# ---------------------------------------------------------------- checks
+def check(d: dict):
+    """Return (errors, warnings). Warnings cover the log; north-star warnings are under northstar_checks."""
+    errs, warns = [], []
+    if d.get("schema") != SCHEMA:
+        errs.append(f'schema: must be "{SCHEMA}"')
     if not re.match(r"^[A-Za-z0-9._-]{1,128}$", str(d.get("id", ""))):
         errs.append("id: required, [A-Za-z0-9._-] (it is the answers page id)")
     if not isinstance(d.get("project"), dict) or not d["project"].get("name"):
         errs.append("project.name: required")
-    b = d.get("backlog")
-    if b is not None:
-        for k in ("open", "in_progress", "blocked", "done"):
-            if k in b and not isinstance(b[k], int):
-                errs.append(f"backlog.{k}: integer")
     seen = set()
     for i, e in enumerate(d.get("entries", [])):
-        ctx = f"entries[{i}]"
-        if not re.match(r"^[A-Za-z0-9_-]+$", str(e.get("id", ""))):
-            errs.append(f"{ctx}.id: required, [A-Za-z0-9_-]")
+        ctx = f"entries[{i}] {e.get('id', '')}"
+        if not re.match(r"^[A-Za-z0-9_.-]+$", str(e.get("id", ""))):
+            errs.append(f"{ctx}: id required, [A-Za-z0-9_.-]")
         if e.get("id") in seen:
-            errs.append(f"{ctx}.id: duplicate {e.get('id')}")
+            errs.append(f"{ctx}: duplicate id")
         seen.add(e.get("id"))
         if not re.match(r"^\d{4}-\d{2}-\d{2}", str(e.get("date", ""))):
             errs.append(f"{ctx}.date: YYYY-MM-DD")
-        if not e.get("title") and not e.get("tldr"):
-            errs.append(f"{ctx}: title or tldr required")
-        for j, blk in enumerate(e.get("body", [])):
-            if blk.get("type", "p") not in ("p", "h3", "li", "quote", "code", "figure", "table"):
-                errs.append(f"{ctx}.body[{j}].type: unknown {blk.get('type')}")
+        h = e.get("headline", "")
+        if not h:
+            errs.append(f"{ctx}: headline required")
+        elif len(h) > 160:
+            warns.append(f"{ctx}: headline is {len(h)} characters; one sentence of outcome")
+        elif ACTIVITY_HEAD.match(h):
+            warns.append(f'{ctx}: headline reads as activity ("{h[:40]}…"); state what changed for the goal')
+        for k, pt in enumerate((e.get("points") or [])[:3]):
+            if len(pt) > 280:
+                warns.append(f"{ctx}: point {k + 1} is {len(pt)} characters; keep points to one line of outcome")
+        if len(e.get("points") or []) > 3:
+            warns.append(f"{ctx}: {len(e['points'])} points; the page shows the first 3")
         ids = set()
         for j, a in enumerate(e.get("asks", [])):
             if not a.get("id") or a["id"] in ids:
@@ -196,23 +200,38 @@ def check(d: dict) -> list[str]:
             ids.add(a.get("id"))
             if not a.get("title"):
                 errs.append(f"{ctx}.asks[{j}].title: required")
+    for j, a in enumerate(d.get("asks", []) or []):
+        if not a.get("id") or not a.get("title"):
+            errs.append(f"asks[{j}]: id and title required")
+    for j, r in enumerate(d.get("risks", []) or []):
+        if not isinstance(r, dict) or not r.get("text"):
+            errs.append(f"risks[{j}]: text required")
+        elif r.get("kind", "risk") not in ("blocked", "risk"):
+            errs.append(f'risks[{j}].kind: "blocked" or "risk"')
     ns = d.get("northstar")
-    if isinstance(ns, dict):
-        try:
-            sys.path.insert(0, str(HERE.parent / "northstar"))
-            import validate as nsv  # type: ignore
-
-            errs += [f"northstar: {x}" for x in nsv.validate(ns)]
-        except ImportError:
-            pass
-    return errs
+    if isinstance(ns, dict) and nsv:
+        errs += [f"northstar: {x}" for x in nsv.validate(ns)]
+    return errs, warns
 
 
 def resolve_northstar(d: dict, base: Path) -> None:
     ns = d.get("northstar")
     if isinstance(ns, str):
-        p = (base / ns).resolve()
-        d["northstar"] = json.loads(p.read_text(encoding="utf-8"))
+        d["northstar"] = json.loads((base / ns).resolve().read_text(encoding="utf-8"))
+
+
+def prepare(d: dict, base: Path = Path(".")):
+    """Normalise to devlog/2, embed the north star (as northstar/2) and its checks. Returns (doc, errors, warnings)."""
+    notes: list = []
+    d = upgrade(d, notes)
+    resolve_northstar(d, base)
+    errs, warns = check(d)
+    warns = notes + warns
+    ns = d.get("northstar")
+    if isinstance(ns, dict) and nsv and not any(e.startswith("northstar:") for e in errs):
+        d["northstar_checks"] = nsv.warnings(ns)
+        d["northstar"] = {k: v for k, v in nsv.upgrade(ns).items() if k != "_v1"}
+    return d, errs, warns
 
 
 def render(d: dict, template: Path = TEMPLATE) -> str:
@@ -229,17 +248,18 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input")
     ap.add_argument("-o", "--out", help="output HTML (default: stdout)")
-    ap.add_argument("--json", action="store_true", help="print the devlog/1 JSON")
+    ap.add_argument("--json", action="store_true", help="print the normalised devlog/2 JSON")
     ap.add_argument("--check", action="store_true", help="validate only")
     ap.add_argument("--template", default=str(TEMPLATE))
     a = ap.parse_args(argv)
     src = Path(a.input)
     text = src.read_text(encoding="utf-8")
     d = json.loads(text) if src.suffix == ".json" else parse_markdown(text)
-    resolve_northstar(d, src.parent)
-    errs = check(d)
+    d, errs, warns = prepare(d, src.parent)
     for e in errs:
-        print(f"{src}: {e}", file=sys.stderr)
+        print(f"{src}: error: {e}", file=sys.stderr)
+    for w in warns + [f"north star: {x}" for x in d.get("northstar_checks", [])]:
+        print(f"{src}: warning: {w}", file=sys.stderr)
     if errs:
         return 1
     if a.check:
