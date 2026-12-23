@@ -8,9 +8,18 @@ behind a link. The top bar holds no controls. No build step, no framework.
 ```
 model-review.css    viewer: tokens (light + dark), top bar, side panels / phone sheets, controls, results primitives
 model-review.js     createReview(config): shell, three.js + orbit controls, picking, legend, help, theme
-index.html          viewer demo with a procedural model (bolted flange)
-report-example.html report page demo; uses the shared report template in ../report/ (report.css, report.js)
+index.html          opens the bearing example (bearing/) when present; otherwise, or with ?demo, a minimal
+                    public fallback with a procedural model (bolted flange, illustrative numbers)
+report-example.html report page for the flange fallback; uses the shared report template in ../report/
+link-bearing.sh     builds bearing/ (gitignored): symlinks to /work/spherical_bearing/review, with
+                    bearing/style-a/ pointing at this folder's model-review.css and model-review.js
 ```
+
+**Reference example: the spherical roller bearing review** (`bearing/`, served at `model-review-a/`).
+It is a real project, so its model and data are never committed to this repo; `bearing/` is in
+`.gitignore` and holds only symlinks, so the hub serves the live project files with the *current*
+template CSS and JS. Rebuild it with `./link-bearing.sh` after the bearing review adds files. Its report
+still uses the bearing project's own `style-a/model-report.css`, not `../report/`.
 
 ## Quick start
 

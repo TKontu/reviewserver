@@ -6,6 +6,12 @@
 <title>Bolted flange · model review (style A demo)</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="model-review.css">
+<script>
+// The real example is the spherical bearing review in ./bearing/ (private data, gitignored, made by
+// link-bearing.sh). Open it when present; otherwise, or with ?demo, this page shows the flange fallback.
+if (!/[?&]demo\b/.test(location.search)) fetch("bearing/index.html", { method: "HEAD" })
+  .then(r => { if (r.ok) location.replace("bearing/"); }).catch(() => {});
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -64,7 +70,8 @@ const mat = c => { const m = new THREE.MeshStandardMaterial({ color: c, metalnes
 const ringA = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .4, 96, 1, true), mat(0x8d949c));
 const discA = new THREE.Mesh(new THREE.RingGeometry(1.2, 3, 96), mat(0x8d949c)); discA.rotation.x = -Math.PI / 2; discA.position.y = .2;
 const discA2 = discA.clone(); discA2.position.y = -.2;
-const top = new THREE.Group(); top.add(ringA, discA, discA2);
+const bore = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, .4, 64, 1, true), mat(0x8d949c));   // closes the flange bore
+const top = new THREE.Group(); top.add(ringA, bore, discA, discA2);
 const bottom = top.clone(); bottom.traverse(o => { if (o.isMesh) o.material = mat(0x6f86a6); });
 const pipe = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3, 64, 1, true), mat(0x6f86a6)); pipe.position.y = -1.9; bottom.add(pipe);
 scene.add(top, bottom);
@@ -73,9 +80,11 @@ for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N;
   b.position.set(2.4 * Math.cos(a), 0, 2.4 * Math.sin(a)); b.userData.i = i; mats.push(b.material); bolts.push(b); scene.add(b); }
 
 const status = u => u >= 0.9 ? "fail" : u >= 0.75 ? "warn" : "pass";
-function color(u) { const c = new THREE.Color(ramp[0]); return u < .7 ? c.lerp(new THREE.Color(ramp[1]), u / .7) : new THREE.Color(ramp[1]).lerp(new THREE.Color(ramp[2]), Math.min((u - .7) / .3, 1)); }
+// Bolt colour = the same pass / warn / fail band the table and chips show (thresholds 75 % and 90 %).
+const color = u => new THREE.Color(ramp[["pass", "warn", "fail"].indexOf(status(u))]);
 function update() {
   top.position.y = .2 + state.explode * 1.5; bottom.position.y = -.2 - state.explode * .5;
+  bolts.forEach(b => b.position.y = state.explode * 2.4);   // bolts lift out of the holes with the upper flange
   const us = bolts.map(b => util(b.userData.i, state.load));
   bolts.forEach((b, i) => b.material.color.copy(state.mode === "util" ? color(us[i]) : new THREE.Color(0xb0b6bd)));
   const mx = Math.max(...us);
@@ -85,7 +94,7 @@ function update() {
     <div class="mr-chips">${ui.chip("Bolt preload", status(mx), (mx * 100).toFixed(0) + " %")}${ui.chip("Joint opening", state.load > 1.6 ? "fail" : "pass", state.load > 1.6 ? "yes" : "no")}${ui.chip("Thread shear", "pass", "38 %")}</div>`;
   tableEl.innerHTML = `<table><thead><tr><th>Bolt</th><th class="n">Angle</th><th class="n">Utilisation</th></tr></thead><tbody>${us.map((u, i) =>
     `<tr><td>${i + 1}</td><td class="n">${(360 * i / N).toFixed(0)} °</td><td class="n"><span class="mr-st ${status(u)}">${(u * 100).toFixed(0)} %</span></td></tr>`).join("")}</tbody></table>`;
-  ctx.setLegend({ title: state.mode === "util" ? "Bolt utilisation" : "Parts", ...(state.mode === "util" ? { ramp, labels: ["0 %", "100 %"] } : {}), items: [["#8d949c", "upper flange"], ["#6f86a6", "lower flange"]] });
+  ctx.setLegend({ title: state.mode === "util" ? "Bolt utilisation" : "Parts", items: [...(state.mode === "util" ? [[ramp[0], "< 75 %"], [ramp[1], "75–90 %"], [ramp[2], "≥ 90 %"]] : []), ["#8d949c", "upper flange"], ["#6f86a6", "lower flange"]] });
   ctx.refreshSelection(); ctx.requestRender();
 }
 ready = true; update(); ctx.fit(); ctx.progress(null);
