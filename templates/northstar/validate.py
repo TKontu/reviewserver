@@ -25,7 +25,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}([T ][0-9:.]+Z?)?$")
 # Words that make a metric name read as activity (work done) rather than outcome (goal reached).
 ACTIVITY_RE = re.compile(
     r"\b(rows?|records?|documents? processed|items?|rounds?|runs?|trials?|iterations?|PRs?|pull requests?|commits?|"
-    r"merged|processed|ingested|tasks?|tickets?|issues?|backlog|lines of code|LOC|hours|builds?|experiments?|"
+    r"merged|processed|ingested|tasks?|tickets?|issues?|backlog|lines of code|LOC|hours (?:spent|worked|logged)|builds?|experiments?|"
     r"deploys?|deployments?|story points|velocity)\b", re.I)
 
 

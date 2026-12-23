@@ -13,9 +13,9 @@
 <style>
 /* Same type and colours as the templates front page (../index.html). Sans only; tabular figures for numbers. */
 :root{--bg:#eef0f3;--paper:#fffefb;--ink:#1d2228;--muted:#5b6570;--line:#dde1e6;--rule:#e6e3dc;--chrome:#fff;
-  --link:#0b57a3;--tint:rgba(11,87,163,.08);--good:#2f6b3a;--warn:#8a5a00;--bad:#a3361f;color-scheme:light}
+  --link:#0b57a3;--tint:rgba(11,87,163,.08);--band:#f3f4f6;--good:#2f6b3a;--warn:#8a5a00;--bad:#a3361f;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#15181c;--paper:#1f2329;--ink:#e4e7eb;--muted:#9aa4ae;--line:#2c323a;--rule:#2c323a;--chrome:#1c2026;
-  --link:#8cc0ff;--tint:rgba(140,192,255,.12);--good:#8fc79a;--warn:#e0b45c;--bad:#f09a80;color-scheme:dark}}
+  --link:#8cc0ff;--tint:rgba(140,192,255,.12);--band:#262b32;--good:#8fc79a;--warn:#e0b45c;--bad:#f09a80;color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Variable",system-ui,sans-serif}
@@ -120,6 +120,35 @@ details.old .body ul{margin:0;padding-left:1.15em}
   details.how dl{grid-template-columns:1fr;gap:0}
   details.how dt{margin-top:6px}
 }
+
+/* ---- section hierarchy (v2.1) ---- */
+h2{font-size:17px;font-weight:650;letter-spacing:-.005em;text-transform:none;color:var(--ink);margin:0 0 14px;padding-top:16px;border-top:1px solid var(--ink);opacity:1}
+h2 .n{font-size:13.5px;color:var(--muted);font-weight:500}
+section{margin-top:44px}
+#ns{margin-top:22px;padding:18px 20px 16px;background:var(--band);border:0;border-left:3px solid var(--ink);border-radius:0 4px 4px 0}
+#ns .lbl{font-size:12.5px;font-weight:650;color:var(--muted);margin:0 0 4px}
+#ns .goal{font-weight:500}
+#asks ol{counter-reset:ask}
+.ask{counter-increment:ask;padding:14px 0 14px 30px;border-top:1px solid var(--rule)}
+.ask:first-child{border-top:0;padding-top:0}
+.ask::before{content:counter(ask);position:absolute;left:0;top:14px;font-weight:650;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ask:first-child::before{top:0}
+.ask .qt{font-weight:650}
+.ans{padding-left:0}
+#risks li{padding:6px 0 6px 12px;border-left:3px solid var(--warn)}
+#risks li.blocked{border-left-color:var(--bad)}
+.entry{padding:18px 0;border-top:1px solid var(--rule)}
+.entry:first-of-type{border-top:0;padding-top:0}
+.when{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.entry h3{margin-top:4px}
+#log h2.earlier{margin-top:36px}
+@media (min-width:1400px){
+  .ans{top:14px;border-left:1px solid var(--muted);padding-left:14px}
+  .ask:first-child .ans{top:0}
+  .ans::before{content:"";position:absolute;right:100%;top:11px;width:44px;border-top:1px dotted var(--muted)}
+}
+@media (max-width:1399px){.ans{margin-top:10px}}
+@media (max-width:760px){section{margin-top:36px}#ns{padding:14px 14px 12px}h2{font-size:16px}}
 </style>
 </head>
 <body>
@@ -399,7 +428,7 @@ function renderNS(D,root){
   var m=o.metric||{},unit=m.unit||"%",h=(o.history||[]).filter(function(p){return val(p,unit)!=null;});
   var cur=h.length?h[h.length-1]:null,prev=h.length>1?h[h.length-2]:null,st=status(o),t=o.target||{};
   var s=el("section");s.id="ns";s.setAttribute("aria-label","North star");
-  s.append(inline(el("p","goal"),o.goal||""));
+  s.append(el("p","lbl","North star"));s.append(inline(el("p","goal"),o.goal||""));
   var ln=el("div","nsline");
   ln.append(el("span","big",cur?withUnit(fmt(val(cur,unit),unit),unit):"No value"));
   var of=el("span","of");
@@ -480,7 +509,7 @@ function renderAsks(root){
 
 function renderRisks(root){var r=(D.risks||[]).filter(function(x){return x&&x.text;});if(!r.length)return;
   var s=el("section");s.id="risks";s.append(el("h2",null,"Blocked or at risk"));var ul=el("ul");
-  r.forEach(function(x){var li=el("li");var k=(x.kind||"risk")==="blocked";li.append(el("span","k"+(k?"":" risk"),k?"Blocked: ":"At risk: "));inline(li,x.text);
+  r.forEach(function(x){var k=(x.kind||"risk")==="blocked";var li=el("li",k?"blocked":"risk");li.append(el("span","k"+(k?"":" risk"),k?"Blocked: ":"At risk: "));inline(li,x.text);
     if(x.since)li.append(el("span","since"," · since "+fdate(x.since,false)));
     if(x.entry){li.append(" ");var a=el("a",null,"→ "+x.entry);a.href="#"+x.entry;a.style.fontWeight="500";li.append(a);}
     if(x.href){li.append(" ");li.append(link({label:"details",href:x.href}));}ul.append(li);});
@@ -493,12 +522,12 @@ function entryBody(e,parent){
   if(n){var q=el("p","ev");var a=el("a",null,n+(n>1?" questions":" question")+" for you, above");a.href="#asks";a.style.fontWeight="500";q.append(a);parent.append(q);}}
 function renderLog(root,seen){
   var es=(D.entries||[]).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
-  var s=el("section");s.id="log";s.append(el("h2",null,"Latest"));if(!es.length)s.append(el("p","empty","No entries yet."));
+  var s=el("section");s.id="log";s.append(el("h2",null,"Latest entries"));if(!es.length)s.append(el("p","empty","No entries yet."));
   var k=num(D.unfolded)?D.unfolded:2,older=null;
   es.forEach(function(e,i){var isNew=seen&&e.date>seen;
     var when=el("span","when",fdate(e.date)+(e.ref?" · "+e.ref:""));if(isNew){when.append(" · ");when.append(el("span","new","new"));}
     if(i<k){var art=el("article","entry");art.id=e.id;var w=el("p","when");w.append(when);art.append(w);art.append(inline(el("h3"),e.headline||""));entryBody(e,art);s.append(art);}
-    else{if(!older){older=el("div","older");older.setAttribute("aria-label","Earlier entries");s.append(el("h2",null,"Earlier"));s.append(older);}
+    else{if(!older){older=el("div","older");older.setAttribute("aria-label","Earlier entries");s.append(el("h2","earlier","Earlier"));s.append(older);}
       var d=el("details","old");d.id=e.id;var sm=el("summary");sm.append(when);sm.append(inline(el("span"),e.headline||""));d.append(sm);
       var b=el("div","body");entryBody(e,b);if(b.childNodes.length)d.append(b);older.append(d);}});
   root.append(s);}
