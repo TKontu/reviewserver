@@ -551,7 +551,7 @@ function bubble(a){
   }
   b.onclick=function(){select(a.id,"bubble");};
   b.onmouseenter=function(){setHover(a.id);};b.onmouseleave=function(){setHover(null);};
-  b.addEventListener("focusin",function(){if(active!==a.id)select(a.id,"bubble",true);});
+  b.addEventListener("focusin",function(){if(active!==a.id&&!b.closest("#sheet"))select(a.id,"bubble",true);});
   return b;
 }
 order.forEach(function(a){var b=bubble(a);bubOf[a.id]=b;$(a.side==="left"?"left":"right").append(b);});

@@ -9,3 +9,5 @@ meta/*
 !apps/.gitkeep
 !meta/.gitkeep
 *.local.md
+# Proposal previews with real project data (not for the public repo)
+proposals/
