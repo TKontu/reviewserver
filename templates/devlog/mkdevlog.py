@@ -124,6 +124,9 @@ def parse_markdown(text: str) -> dict:
                 e["asks"].append(a)
             elif s.startswith("!"):
                 doc.setdefault("risks", []).append(dict(_risk_line(s), entry=e["id"]))
+            elif re.match(r"^!\[[^\]]*\]\([^)\s]+\)$", s):
+                cap, fsrc = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)\)$", s).groups()
+                e.setdefault("figures", []).append({"src": fsrc, "alt": cap, "caption": cap})
             elif s.startswith("- ") or s.startswith("* "):
                 e["points"].append(s[2:])
             elif s and not e["points"] and not e.get("headline"):
@@ -142,7 +145,7 @@ def upgrade(d: dict, notes: list) -> dict:
     if d.get("schema") != "devlog/1":
         return d
     notes.append("input is devlog/1: converted (title -> headline; TL;DR and list items -> points; "
-                 "paragraphs, tables and figures dropped; backlog and tags dropped)")
+                 "figures -> figures (first 2); paragraphs and tables dropped; backlog and tags dropped)")
     out = {k: v for k, v in d.items() if k not in ("backlog", "tags", "option_hints", "entries")}
     out["schema"] = SCHEMA
     ents = []
@@ -156,13 +159,16 @@ def upgrade(d: dict, notes: list) -> dict:
         pts += [b.get("text", "") for b in e.get("body", []) if b.get("type") == "li"]
         if pts:
             n["points"] = pts[:3]
+        figs = [{k: b[k] for k in ("src", "alt", "caption") if b.get(k)} for b in e.get("body", []) if b.get("type") == "figure" and b.get("src")]
+        if figs:
+            n["figures"] = figs[:2]
         ents.append(n)
     out["entries"] = ents
     return out
 
 
 # ---------------------------------------------------------------- checks
-def check(d: dict):
+def check(d: dict, base: Path = None):
     """Return (errors, warnings). Warnings cover the log; north-star warnings are under northstar_checks."""
     errs, warns = [], []
     if d.get("schema") != SCHEMA:
@@ -191,6 +197,18 @@ def check(d: dict):
         for k, pt in enumerate((e.get("points") or [])[:3]):
             if len(pt) > 280:
                 warns.append(f"{ctx}: point {k + 1} is {len(pt)} characters; keep points to one line of outcome")
+        figs = e.get("figures") or []
+        if len(figs) > 2:
+            warns.append(f"{ctx}: {len(figs)} figures; the page shows the first 2")
+        for k, f in enumerate(figs):
+            if not isinstance(f, dict) or not f.get("src"):
+                errs.append(f"{ctx}.figures[{k}]: src required")
+                continue
+            if not f.get("alt"):
+                warns.append(f"{ctx}.figures[{k}]: no alt text")
+            src_ = f["src"]
+            if base is not None and not re.match(r"^(https?:|data:|/)", src_) and not (base / src_.split("#")[0].split("?")[0]).exists():
+                warns.append(f"{ctx}.figures[{k}]: file not found: {src_} (relative to {base})")
         if len(e.get("points") or []) > 3:
             warns.append(f"{ctx}: {len(e['points'])} points; the page shows the first 3")
         ids = set()
@@ -208,6 +226,20 @@ def check(d: dict):
             errs.append(f"risks[{j}]: text required")
         elif r.get("kind", "risk") not in ("blocked", "risk"):
             errs.append(f'risks[{j}].kind: "blocked" or "risk"')
+    n = len(d.get("entries", []))
+    if n > 50:
+        warns.append(f"{n} entries: move old ones out of the input (the page archives them, but the file keeps growing)")
+    ref = str((d.get("project") or {}).get("updated") or __import__("datetime").date.today().isoformat())[:10]
+    for j, r in enumerate(d.get("risks", []) or []):
+        last = str(r.get("updated") or r.get("since") or "")[:10] if isinstance(r, dict) else ""
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", last) and re.match(r"^\d{4}-\d{2}-\d{2}$", ref):
+            import datetime as _dt
+            age = (_dt.date.fromisoformat(ref) - _dt.date.fromisoformat(last)).days
+            if age > 30:
+                warns.append(f"risks[{j}]: {age} days without an update; resolve it, or set risks[{j}].updated")
+    for k in ("unfolded", "earlier_max"):
+        if k in d and not (isinstance(d[k], int) and d[k] >= 0):
+            errs.append(f"{k}: integer >= 0")
     ns = d.get("northstar")
     if isinstance(ns, dict) and nsv:
         errs += [f"northstar: {x}" for x in nsv.validate(ns)]
@@ -225,7 +257,7 @@ def prepare(d: dict, base: Path = Path(".")):
     notes: list = []
     d = upgrade(d, notes)
     resolve_northstar(d, base)
-    errs, warns = check(d)
+    errs, warns = check(d, base)
     warns = notes + warns
     ns = d.get("northstar")
     if isinstance(ns, dict) and nsv and not any(e.startswith("northstar:") for e in errs):
@@ -242,6 +274,55 @@ def render(d: dict, template: Path = TEMPLATE) -> str:
         raise SystemExit("template has no devlog-data block")
     title = re.sub(r"[<&]", "", (d.get("project") or {}).get("name", "Development log")) + " · dev log"
     return out.replace("<title>Development log</title>", f"<title>{title}</title>", 1)
+
+
+MON = "January February March April May June July August September October November December".split()
+
+
+def archive_html(d: dict) -> str:
+    """Older entries (past unfolded + earlier_max), one line each under month headings, in the page's style."""
+    import html as H
+    es = sorted(d.get("entries", []), key=lambda e: e.get("date", ""), reverse=True)
+    old = es[int(d.get("unfolded", 2)) + int(d.get("earlier_max", 5)):]
+    name = H.escape((d.get("project") or {}).get("name", "Dev log"))
+    rows, month = [], None
+    for e in old:
+        m = e.get("date", "")[:7]
+        if m != month:
+            month = m
+            y, mo = (m.split("-") + ["", ""])[:2]
+            rows.append(f"<h2>{MON[int(mo) - 1] if mo.isdigit() else ''} {y}</h2>")
+        lk = (e.get("links") or [{}])[0]
+        a = f' <a href="{H.escape(lk["href"])}">{H.escape(lk.get("label", "evidence"))}</a>' if lk.get("href", "").startswith(("http", "/", ".")) or (lk.get("href") and ":" not in lk["href"]) else ""
+        rows.append(f'<p><span class="w">{H.escape(e.get("date", ""))}{" · " + H.escape(e["ref"]) if e.get("ref") else ""}</span>'
+                    f'<span>{H.escape(e.get("headline", ""))}{a}</span></p>')
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name} · dev log archive</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter/index.css">
+<style>:root{{--bg:#eef0f3;--paper:#fffefb;--ink:#1d2228;--muted:#5b6570;--line:#dde1e6;--rule:#e6e3dc;--chrome:#fff;--link:#0b57a3}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#15181c;--paper:#1f2329;--ink:#e4e7eb;--muted:#9aa4ae;--line:#2c323a;--rule:#2c323a;--chrome:#1c2026;--link:#8cc0ff}}}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Variable",system-ui,sans-serif}}a{{color:var(--link);font-weight:600;text-decoration:none}}
+header{{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--chrome);border-bottom:1px solid var(--line);font-weight:650}}
+main{{max-width:760px;margin:24px auto 48px;background:var(--paper);padding:28px 36px;border-radius:4px;box-shadow:0 1px 3px #0001}}
+h1{{font-size:22px;margin:0 0 4px}}h2{{font-size:17px;font-weight:650;margin:32px 0 8px;padding-top:14px;border-top:1px solid var(--ink)}}
+p{{margin:0;padding:7px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:9em 1fr;gap:12px;font-size:14px}}
+.w{{color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}}.meta{{display:block;border:0;color:var(--muted);font-size:13.5px}}
+@media (max-width:760px){{main{{margin:0;padding:20px 16px}}p{{grid-template-columns:1fr;gap:0}}}}</style></head>
+<body><header>{name} <span style="color:var(--muted);font-weight:400;font-size:13.5px">dev log archive</span></header><main>
+<h1>Older entries</h1><p class="meta"><a href="index.html">← Back to the dev log</a> · {len(old)} entries</p>
+{"".join(rows)}</main></body></html>
+"""
+
+
+def write_page(d: dict, out: Path, template: Path = TEMPLATE) -> None:
+    """Write the page, and archive.html next to it when more than 20 entries are past the Earlier cap."""
+    older = len(d.get("entries", [])) - int(d.get("unfolded", 2)) - int(d.get("earlier_max", 5))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if older > 20:
+        d["archive"] = "archive.html"
+        (out.parent / "archive.html").write_text(archive_html(d), encoding="utf-8")
+        print(f"wrote {out.parent / 'archive.html'} ({older} entries)")
+    out.write_text(render(d, template), encoding="utf-8")
+    print(f"wrote {out}")
 
 
 def main(argv=None) -> int:
@@ -268,13 +349,10 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(d, ensure_ascii=False, indent=1))
         return 0
-    html = render(d, Path(a.template))
     if a.out:
-        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(html, encoding="utf-8")
-        print(f"wrote {a.out}")
+        write_page(d, Path(a.out), Path(a.template))
     else:
-        sys.stdout.write(html)
+        sys.stdout.write(render(d, Path(a.template)))
     return 0
 
 

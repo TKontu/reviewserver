@@ -5,55 +5,145 @@
     "name": "helpdesk-assistant",
     "title": "Helpdesk assistant",
     "updated": "2026-12-14",
-    "links": [{"label": "Repository", "href": "https://example.org/helpdesk-assistant"}]
+    "links": [
+      {
+        "label": "Repository",
+        "href": "https://example.org/helpdesk-assistant"
+      }
+    ]
   },
   "northstar": "../northstar/example.json",
   "unfolded": 2,
   "risks": [
-    {"kind": "blocked", "text": "The outage slice cannot improve further until the status feed exposes resolved times; requested from the platform team on 9 Dec.", "since": "2026-12-09", "entry": "r14"}
+    {
+      "kind": "blocked",
+      "text": "The outage slice cannot improve further until the status feed exposes resolved times; requested from the platform team on 9 Dec.",
+      "since": "2026-12-09",
+      "entry": "r14"
+    }
   ],
   "entries": [
     {
-      "id": "r14", "date": "2026-12-14", "ref": "R14",
+      "id": "r14",
+      "date": "2026-12-14",
+      "ref": "R14",
       "headline": "Outage questions now get a sourced answer half the time, lifting the north star to 71.8 %.",
       "points": [
         "Indexing the public status feed raised outage answers from 38 % to 54 %; billing and setup held steady.",
         "Remaining outage misses cite yesterday's incident for today's question.",
         "Confidently wrong answers rose to 3.4 %, above the 3 % guardrail, all from stale incidents."
       ],
-      "links": [{"label": "Answer review, run 14", "href": "https://example.org/review/run-14"}, {"label": "PR 212", "href": "https://example.org/helpdesk-assistant/pull/212"}],
+      "links": [
+        {
+          "label": "Answer review, run 14",
+          "href": "https://example.org/review/run-14"
+        },
+        {
+          "label": "PR 212",
+          "href": "https://example.org/helpdesk-assistant/pull/212"
+        }
+      ],
       "asks": [
-        {"id": "stale", "title": "Should an answer that cites an outdated incident count as wrong?", "body": "Today it counts as correct if the text matches. Counting it as wrong lowers the north star by about 3 points.",
-         "options": ["Count as wrong", "Flag separately", "Keep as is"]},
-        {"id": "pilot", "title": "Start a one-week pilot with the billing team in January?", "body": "Billing answers are at 84.5 %, the strongest slice.",
-         "options": ["Yes", "Not yet", "Discuss"]}
+        {
+          "id": "stale",
+          "title": "Should an answer that cites an outdated incident count as wrong?",
+          "body": "Today it counts as correct if the text matches. Counting it as wrong lowers the north star by about 3 points.",
+          "options": [
+            "Count as wrong",
+            "Flag separately",
+            "Keep as is"
+          ]
+        },
+        {
+          "id": "pilot",
+          "title": "Start a one-week pilot with the billing team in January?",
+          "body": "Billing answers are at 84.5 %, the strongest slice.",
+          "options": [
+            "Yes",
+            "Not yet",
+            "Discuss"
+          ]
+        }
+      ],
+      "figures": [
+        {
+          "src": "figs/slices-r14.svg",
+          "alt": "Bar chart: billing 83.3 to 84.5 %, setup 68.9 % unchanged, outage 38.0 to 54.3 %",
+          "caption": "Correct sourced answers per question type, run 13 against run 14. Outage gains most; the tick on the axis marks the 90 % target."
+        },
+        {
+          "src": "figs/answer-stale.svg",
+          "alt": "An answer that cites a resolved incident; the judge marks it correct, the spot check wrong",
+          "caption": "A typical remaining miss: the answer cites yesterday's resolved incident. The judge accepts it; the support lead does not."
+        }
       ]
     },
     {
-      "id": "r13", "date": "2026-12-01", "ref": "R13",
+      "id": "r13",
+      "date": "2026-12-01",
+      "ref": "R13",
       "headline": "Re-ranking retrieved passages lifts correct answers from 61.4 % to 66.8 %.",
       "points": [
         "Setup questions gained six points; billing and outage under one.",
         "Answer time rose by 140 ms, still inside the 500 ms guardrail.",
         "The re-ranker never saw benchmark questions; the leakage check found no overlap."
       ],
-      "links": [{"label": "Latency comparison", "href": "https://example.org/review/latency-13"}, {"label": "PR 205", "href": "https://example.org/helpdesk-assistant/pull/205"}]
+      "links": [
+        {
+          "label": "Latency comparison",
+          "href": "https://example.org/review/latency-13"
+        },
+        {
+          "label": "PR 205",
+          "href": "https://example.org/helpdesk-assistant/pull/205"
+        }
+      ],
+      "figures": [
+        {
+          "src": "figs/northstar-runs.svg",
+          "alt": "Line chart of correct sourced answers by run: 41, 48.6, 55.0, 61.4, 66.8 %; target 90 %",
+          "caption": "The north star by benchmark run. The re-ranker in run 13 continues the steady climb toward the 90 % target."
+        }
+      ]
     },
     {
-      "id": "r12", "date": "2026-11-19", "ref": "R12",
+      "id": "r12",
+      "date": "2026-11-19",
+      "ref": "R12",
       "headline": "Spot checks take a third of the time, so the expert sample grew from 5 % to 10 %.",
-      "points": ["Answers and their cited passages now sit side by side on one review page."],
-      "links": [{"label": "Review page", "href": "https://example.org/review/run-12"}]
+      "points": [
+        "Answers and their cited passages now sit side by side on one review page."
+      ],
+      "links": [
+        {
+          "label": "Review page",
+          "href": "https://example.org/review/run-12"
+        }
+      ]
     },
     {
-      "id": "r11", "date": "2026-11-05", "ref": "R11",
+      "id": "r11",
+      "date": "2026-11-05",
+      "ref": "R11",
       "headline": "Answers that cite no passage are now refused, trading 2 points of coverage for 5 fewer wrong answers.",
-      "links": [{"label": "PR 191", "href": "https://example.org/helpdesk-assistant/pull/191"}]
+      "links": [
+        {
+          "label": "PR 191",
+          "href": "https://example.org/helpdesk-assistant/pull/191"
+        }
+      ]
     },
     {
-      "id": "r10", "date": "2026-10-20", "ref": "R10",
+      "id": "r10",
+      "date": "2026-10-20",
+      "ref": "R10",
       "headline": "The benchmark is frozen at 220 real questions, and the score moves from 41 % to 48.6 %.",
-      "links": [{"label": "Benchmark notes", "href": "https://example.org/helpdesk-assistant/docs/benchmark"}]
+      "links": [
+        {
+          "label": "Benchmark notes",
+          "href": "https://example.org/helpdesk-assistant/docs/benchmark"
+        }
+      ]
     }
   ]
 }

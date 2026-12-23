@@ -10,6 +10,7 @@
   (or leave that block empty and put devlog.json next to the page). Do not fork the template per project.
 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4/index.css">
 <style>
 /* Same type and colours as the templates front page (../index.html). Sans only; tabular figures for numbers. */
 :root{--bg:#eef0f3;--paper:#fffefb;--ink:#1d2228;--muted:#5b6570;--line:#dde1e6;--rule:#e6e3dc;--chrome:#fff;
@@ -149,10 +150,39 @@ section{margin-top:44px}
 }
 @media (max-width:1399px){.ans{margin-top:10px}}
 @media (max-width:760px){section{margin-top:36px}#ns{padding:14px 14px 12px}h2{font-size:16px}}
+
+/* figures: captions are the one serif use (user rule: Inter default, serif only for captions) */
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:12px 0 4px}
+.figs.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+figure{margin:0}
+figure button{display:block;width:max-content;max-width:100%;padding:0;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:zoom-in}
+figure img{display:block;width:auto;max-width:100%;height:auto;border-radius:3px}
+figcaption{margin-top:6px;font:13px/1.45 "Source Serif 4 Variable","Source Serif 4",Georgia,serif;color:var(--muted)}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(10,12,15,.82);display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;cursor:zoom-out}
+#lb.open{display:flex}
+#lb img{max-width:min(1400px,100%);max-height:calc(100% - 60px);background:#fff;border-radius:3px}
+#lb p{color:#e4e7eb;margin:10px 0 0;max-width:900px;text-align:center;font:14px/1.45 "Source Serif 4 Variable","Source Serif 4",Georgia,serif}
+#lb button{position:absolute;top:12px;right:16px;background:transparent;border:1px solid #9aa4ae;color:#e4e7eb;border-radius:4px;padding:4px 10px;cursor:pointer}
+@media (max-width:760px){.figs.two{grid-template-columns:minmax(0,1fr)}}
+
+/* caps on past items */
+.more{display:inline-block;margin-top:8px;border:0;background:none;padding:2px 0;color:var(--link);font-weight:600;font-size:13.5px;cursor:pointer}
+.more:hover{text-decoration:underline}
+.more.inl{margin:0;font-size:inherit}
+.arch{margin:10px 0 0;font-size:13.5px}
+.ask .sum{display:none}
+.ask.done{padding-top:6px;padding-bottom:6px}
+.ask.done .qb,.ask.done .from,.ask.done .ans{display:none}
+.ask.done .qt{font-weight:500;color:var(--muted);font-size:14px}
+.ask.done .qt::after{content:""}
+.ask.done .sum{display:block;border:0;background:none;padding:0;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--good);cursor:pointer;text-align:left}
+.ask.done::before{font-size:13px}
+.more[hidden]{display:none}
 </style>
 </head>
 <body>
 <header id="bar"><span class="name" id="pname">Dev log</span><span class="sub">dev log</span><span class="sp"></span><button class="btn" id="export" type="button" title="Download your answers as JSON">Export answers</button></header>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Figure"><button type="button" id="lbx">Close</button><img alt=""><p></p></div>
 <main id="paper"><p class="empty">Loading…</p></main>
 
 <!-- ======================= DATA (replace this block, or leave it empty and put devlog.json next to the page) ======================= -->
@@ -294,6 +324,18 @@ section{margin-top:44px}
       "Discuss"
      ]
     }
+   ],
+   "figures": [
+    {
+     "src": "figs/slices-r14.svg",
+     "alt": "Bar chart: billing 83.3 to 84.5 %, setup 68.9 % unchanged, outage 38.0 to 54.3 %",
+     "caption": "Correct sourced answers per question type, run 13 against run 14. Outage gains most; the tick on the axis marks the 90 % target."
+    },
+    {
+     "src": "figs/answer-stale.svg",
+     "alt": "An answer that cites a resolved incident; the judge marks it correct, the spot check wrong",
+     "caption": "A typical remaining miss: the answer cites yesterday's resolved incident. The judge accepts it; the support lead does not."
+    }
    ]
   },
   {
@@ -314,6 +356,13 @@ section{margin-top:44px}
     {
      "label": "PR 205",
      "href": "https://example.org/helpdesk-assistant/pull/205"
+    }
+   ],
+   "figures": [
+    {
+     "src": "figs/northstar-runs.svg",
+     "alt": "Line chart of correct sourced answers by run: 41, 48.6, 55.0, 61.4, 66.8 %; target 90 %",
+     "caption": "The north star by benchmark run. The re-ranker in run 13 continues the steady climb toward the 90 % target."
     }
    ]
   },
@@ -481,11 +530,17 @@ function detectServer(){if(!/^https?:$/.test(location.protocol)||typeof fetch!==
         try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}paintAsks();}
       sync("Connected to the review server");});}).catch(function(){});}
 
-function paintAsks(){var open=0;asks.forEach(function(a){var s=state.answers[a.key]||{};a.li.classList.toggle("done",!!s.choice);if(!s.choice)open++;
+var asksAll=false;
+function paintAsks(){var open=0,ol=asks.length?asks[0].li.parentNode:null,done=[],shown=0;
+  asks.forEach(function(a){var s=state.answers[a.key]||{};var d=!!s.choice&&!a.editing&&!a.li.contains(document.activeElement);a.li.classList.toggle("done",d);a.sum.textContent=s.choice?"✓ "+s.choice+(s.note?" — "+s.note:""):"";
+    if(d)done.push(a);else{open++;ol.append(a.li);a.li.hidden=!asksAll&&shown>=5;shown++;}});
+  done.forEach(function(a){a.li.hidden=false;ol.append(a.li);});
+  var mb=$("asks-more");if(mb){mb.hidden=open<=5;if(!asksAll)mb.textContent="+"+(open-5)+" more";}
+  asks.forEach(function(a){var s=state.answers[a.key]||{};
   a.btns.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===s.choice));});
   if(document.activeElement!==a.ta)a.ta.value=s.note||"";});
   var n=$("asks-n");if(n)n.textContent=open?open+" open":"all answered";fit();}
-function fit(){var wide=matchMedia("(min-width:1400px)").matches;asks.forEach(function(a){a.li.style.minHeight=wide?(a.ans.offsetHeight+(a.li.previousSibling?12:2))+"px":"";});}
+function fit(){var wide=matchMedia("(min-width:1400px)").matches;asks.forEach(function(a){a.li.style.minHeight=wide&&!a.li.classList.contains("done")?(a.ans.offsetHeight+(a.li.previousSibling?12:2))+"px":"";});}
 
 function renderAsks(root){
   var opts=D.options||["Yes","No","Discuss"];
@@ -504,32 +559,53 @@ function renderAsks(root){
     var ta=el("textarea");ta.placeholder="Note (optional)";ta.setAttribute("aria-label","Note on: "+a.title);ta.rows=1;
     var tt=null;ta.oninput=function(){clearTimeout(tt);tt=setTimeout(function(){setAnswer(it.key,{note:ta.value.trim()});},400);};
     ta.onfocus=function(){li.classList.add("sel");fit();};ta.onblur=function(){li.classList.remove("sel");setAnswer(it.key,{note:ta.value.trim()});};
-    ans.append(og,ta);li.append(ans);it.li=li;it.ans=ans;it.ta=ta;ol.append(li);});
-  s.append(ol);var sy=el("p","sync","Saved in this browser");sy.id="sync";s.append(sy);root.append(s);}
+    var sum=el("button","sum");sum.type="button";sum.title="Change the answer";sum.onclick=function(){it.editing=true;paintAsks();ta.focus();};
+    li.addEventListener("focusout",function(){setTimeout(function(){if(!li.contains(document.activeElement)){it.editing=false;paintAsks();}},0);});
+    li.append(sum);ans.append(og,ta);li.append(ans);it.li=li;it.ans=ans;it.ta=ta;it.sum=sum;ol.append(li);});
+  s.append(ol);var am=moreBtn(0,"",function(o){asksAll=o;paintAsks();});am.id="asks-more";s.append(am);var sy=el("p","sync","Saved in this browser");sy.id="sync";s.append(sy);root.append(s);}
 
+function moreBtn(n,label,onClick){var b=el("button","more",label||("+"+n+" more"));b.type="button";b.setAttribute("aria-expanded","false");
+  b.onclick=function(){var o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));onClick(o);b.textContent=o?"Show fewer":(label||("+"+n+" more"));fit();};return b;}
 function renderRisks(root){var r=(D.risks||[]).filter(function(x){return x&&x.text;});if(!r.length)return;
   var s=el("section");s.id="risks";s.append(el("h2",null,"Blocked or at risk"));var ul=el("ul");
-  r.forEach(function(x){var k=(x.kind||"risk")==="blocked";var li=el("li",k?"blocked":"risk");li.append(el("span","k"+(k?"":" risk"),k?"Blocked: ":"At risk: "));inline(li,x.text);
+  r=r.slice().sort(function(a,b){return(b.since||"")<(a.since||"")?-1:(b.since||"")>(a.since||"")?1:0;});var extra=[];
+  r.forEach(function(x,i){var k=(x.kind||"risk")==="blocked";var li=el("li",k?"blocked":"risk");if(i>=3){li.hidden=true;extra.push(li);}li.append(el("span","k"+(k?"":" risk"),k?"Blocked: ":"At risk: "));inline(li,x.text);
     if(x.since)li.append(el("span","since"," · since "+fdate(x.since,false)));
     if(x.entry){li.append(" ");var a=el("a",null,"→ "+x.entry);a.href="#"+x.entry;a.style.fontWeight="500";li.append(a);}
     if(x.href){li.append(" ");li.append(link({label:"details",href:x.href}));}ul.append(li);});
-  s.append(ul);root.append(s);}
+  s.append(ul);if(extra.length)s.append(moreBtn(extra.length,null,function(o){extra.forEach(function(li){li.hidden=!o;});}));root.append(s);}
 
 function entryBody(e,parent){
   var pts=(e.points||[]).slice(0,3);if(pts.length){var ul=el("ul");pts.forEach(function(p){ul.append(inline(el("li"),p));});parent.append(ul);}
-  var ls=e.links||[];if(ls.length){var p=el("p","ev");p.append(el("span","k","Evidence: "));ls.forEach(function(l,i){if(i)p.append(" · ");p.append(link(l));});parent.append(p);}
+  if(parent.tagName==="ARTICLE")figures(e,parent);
+  var ls=e.links||[];if(ls.length){var p=el("p","ev");p.append(el("span","k","Evidence: "));var hid=[];ls.forEach(function(l,i){var sp=el("span");if(i)sp.append(" · ");sp.append(link(l));if(i>=3){sp.hidden=true;hid.push(sp);}p.append(sp);});
+    if(hid.length){p.append(" ");var mb=moreBtn(hid.length,"+"+hid.length,function(o){hid.forEach(function(x){x.hidden=!o;});});mb.classList.add("inl");p.append(mb);}parent.append(p);}
   var n=(e.asks||[]).filter(function(a){return a.status!=="decided";}).length;
   if(n){var q=el("p","ev");var a=el("a",null,n+(n>1?" questions":" question")+" for you, above");a.href="#asks";a.style.fontWeight="500";q.append(a);parent.append(q);}}
+function figures(e,parent){var fs=(e.figures||[]).filter(function(f){return f&&f.src&&safeHref(f.src);}).slice(0,2);if(!fs.length)return;
+  var g=el("div","figs"+(fs.length>1?" two":""));
+  fs.forEach(function(f){var fig=el("figure"),b=el("button"),im=el("img");b.type="button";b.setAttribute("aria-label","Open full size: "+(f.alt||f.caption||"figure"));
+    im.src=f.src;im.alt=f.alt||f.caption||"";im.loading="lazy";if(f.width)fig.style.maxWidth=f.width+"px";b.append(im);
+    b.onclick=function(){openLB(f);};fig.append(b);if(f.caption)fig.append(inline(el("figcaption"),f.caption));g.append(fig);});
+  parent.append(g);}
+var lastFocus=null;
+function openLB(f){var lb=$("lb");lastFocus=document.activeElement;lb.querySelector("img").src=f.src;lb.querySelector("img").alt=f.alt||"";
+  var p=lb.querySelector("p");p.textContent="";inline(p,f.caption||"");lb.classList.add("open");$("lbx").focus();}
+function closeLB(){$("lb").classList.remove("open");if(lastFocus)lastFocus.focus();}
+$("lb").onclick=closeLB;addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("lb").classList.contains("open"))closeLB();});
 function renderLog(root,seen){
   var es=(D.entries||[]).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
   var s=el("section");s.id="log";s.append(el("h2",null,"Latest entries"));if(!es.length)s.append(el("p","empty","No entries yet."));
-  var k=num(D.unfolded)?D.unfolded:2,older=null;
+  var k=num(D.unfolded)?D.unfolded:2,older=null,cap=num(D.earlier_max)?D.earlier_max:5,rest=[];
+  var nOld=Math.max(0,es.length-k-cap);if(D.archive&&nOld>20)es=es.slice(0,k+cap);
   es.forEach(function(e,i){var isNew=seen&&e.date>seen;
     var when=el("span","when",fdate(e.date)+(e.ref?" · "+e.ref:""));if(isNew){when.append(" · ");when.append(el("span","new","new"));}
     if(i<k){var art=el("article","entry");art.id=e.id;var w=el("p","when");w.append(when);art.append(w);art.append(inline(el("h3"),e.headline||""));entryBody(e,art);s.append(art);}
     else{if(!older){older=el("div","older");older.setAttribute("aria-label","Earlier entries");s.append(el("h2","earlier","Earlier"));s.append(older);}
       var d=el("details","old");d.id=e.id;var sm=el("summary");sm.append(when);sm.append(inline(el("span"),e.headline||""));d.append(sm);
-      var b=el("div","body");entryBody(e,b);if(b.childNodes.length)d.append(b);older.append(d);}});
+      var b=el("div","body");entryBody(e,b);if(b.childNodes.length)d.append(b);if(i>=k+cap){d.hidden=true;rest.push(d);}older.append(d);}});
+  if(D.archive&&nOld>20){var ap=el("p","arch");var a=el("a",null,nOld+" older entries in the archive");a.href=D.archive;ap.append(a);s.append(ap);}
+  else if(rest.length)s.append(moreBtn(rest.length,rest.length+" older entries",function(o){rest.forEach(function(d){d.hidden=!o;});}));
   root.append(s);}
 
 function render(){

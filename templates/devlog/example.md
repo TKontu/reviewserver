@@ -5,6 +5,7 @@
 ## 2026-12-10 · R2 · Three of four customer files now import without manual edits.
 - CSV and JSON share one parser.
 - The fourth file uses a semicolon separator.
+![Rows imported per customer file](figs/northstar-runs.svg)
 Links: [Import review](https://example.org/review/import), [PR 14](https://example.org/importer/pull/14)
 ? Detect the separator automatically? [Yes | No, make it a setting | Later]
   Detection guesses wrong on one-column files.
