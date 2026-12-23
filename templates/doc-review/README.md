@@ -1,8 +1,10 @@
 # doc-review: document review page template
 
-One self-contained HTML file. It matches the 3D review templates (`../model-review-a/`): same top line, Inter for the UI and Source Serif 4 for the text, the same chrome colours and theme toggle. The reviewer reads the document on "paper" in the middle. Sources and
+One self-contained HTML file. It matches the 3D review templates (`../model-review-a/`): same top line, Inter for the UI and text (serif only for captions and the subtitle), the same chrome colours and theme toggle. The reviewer reads the document on "paper" in the middle. Sources and
 metadata sit in the left margin. Questions and decisions sit in the right margin, level with the passage
 they are about, as in Google Docs comment mode. No framework or build step. The only external requests are the two font stylesheets from jsdelivr (`@fontsource-variable/inter@5`, `@fontsource-variable/source-serif-4@5`), the same as the 3D template. Offline, the page falls back to system fonts and still works.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 Preview: `review link review-templates /work/reviewserver/templates`, then open `/doc-review/` on that site.
 
@@ -155,7 +157,7 @@ local-only. That 404 is the only console noise.
 
 ## Design rules: keep these
 
-- **The paper dominates.** One centred sheet, Source Serif 4 at 18.5/1.6 (headings 600–650 weight), a
+- **The paper dominates.** One centred sheet, Inter at 15/1.6 (headings 600–650 weight), a
   measure of 65–75 characters, generous margins, and a muted background (`#eef0f3`, as in the 3D pages).
 - **One minimal top line; tools live in the Review menu.** The 52 px white strip holds the bold title
   (Inter 15/650), a muted meta line (13 px) and two quiet buttons on the right: the theme toggle
@@ -195,7 +197,7 @@ paper in the centre with comment cards in a margin column, each card absolutely 
 its highlight; a simple collision pass (`top = max(want, previousBottom + gap)`) so cards never
 overlapped; a thin connector from the end of the highlight to the card; a single focus state shared by
 the highlight and the card (clicking either one focuses both and scrolls the other into view);
-answer buttons directly on the card; a one-line sticky status bar; serif body text; and a
+answer buttons directly on the card; a one-line sticky status bar; Inter body text; and a
 narrow-screen fallback that placed cards after their paragraph.
 
 What made it, and the placement demos, worse:

@@ -1,9 +1,11 @@
 # dashboard: read-mostly status page with side comments
 
-One self-contained `index.html` in the doc-review family: the same 52 px top line, Inter and Source Serif 4,
+One self-contained `index.html` in the doc-review family: the same 52 px top line, Inter (serif only for the subtitle),
 colours, dark palette and theme toggle (stored under `doc-review:theme`). The paper holds a KPI row and
 panels (line and bar charts, sortable tables, status lists, notes). Comments sit in the right margin level
 with their panel; any panel can be flagged for attention. No framework, no chart library, no build step.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 Preview: `review link review-templates /work/reviewserver/templates`, then open `/dashboard/`.
 
@@ -104,7 +106,7 @@ Bar-point comments also carry `bin_s`. An emptied comment is removed.
 ## Design rules
 
 Do:
-- Keep the paper: sections with serif headings, panels separated by hairlines, not boxed cards.
+- Keep the paper: sections with section headings, panels separated by hairlines, not boxed cards.
 - One KPI row of at most 4–6 tiles: value, unit, delta with direction (▲/▼, coloured by good or bad), sparkline, status chip.
 - Title charts with what they show; put caveats in `caption`.
 - Thin 2 px lines, recessive grid, one y-axis, direct end labels for multi-series lines.

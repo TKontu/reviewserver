@@ -1,12 +1,14 @@
 # diff-review: review what changed between two versions of a text
 
 One self-contained HTML file in the doc-review family (`../doc-review/`): same top line, Inter for
-the UI and Source Serif 4 for the text, the same colours, theme toggle (stored under
+the UI and text (serif only for captions and the subtitle), the same colours, theme toggle (stored under
 `doc-review:theme`, shared with the family), margin bubbles, dense mode, option hints and Esc
 behaviour. Use it for a revised draft, a spec, a prompt, a generated text or a config written as
 prose: it works like suggestion mode in a word processor, for reviewing an agent's or a colleague's
 revision. No framework, no build step, no diff library: the word-level diff (LCS) is computed in
 the page.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 Preview: `review link review-templates /work/reviewserver/templates`, then open `/diff-review/`.
 

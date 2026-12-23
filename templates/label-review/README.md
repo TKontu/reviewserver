@@ -3,10 +3,12 @@
 One self-contained HTML file for answering many short items quickly: pick a label, accept or reject,
 choose among options, rate 1–5, add an optional note. It is built for a phone or tablet first. It belongs to
 the same family as `../doc-review/` and `../model-review-a/`: the same 52 px top line with one **Review**
-menu, Inter for the UI and Source Serif 4 for quoted passages, the same colours, dark palette, theme toggle
+menu, Inter for the UI and passages (serif only for figure captions), the same colours, dark palette, theme toggle
 (and the same stored theme preference), and the same bottom sheets on phones. No framework, no build step.
 The only external requests are the two `@fontsource-variable` stylesheets from jsdelivr. Offline, the page
 uses the system fonts.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 Preview: `https://review-templates.<hub>/label-review/` (the hub serves `templates/` as `review-templates`).
 
@@ -64,7 +66,7 @@ out.write_text(tpl[:start] + "\n" + blob + "\n" + tpl[end:])
     "question": "…",                // optional; else the set's question, else defaults.question
     "group": "Abstract 2",          // optional small context in the card header
     "title": "Extracted claim",     // optional eyebrow above the passage
-    "text": "The quoted passage (serif).",
+    "text": "The quoted passage.",
     "highlights": [{"quote": "exact substring", "occurrence": 1, "note": "optional remark"}],
     "before": "…", "after": "…",    // optional context, collapsed behind "Show context"
     "image": {"src": "fig.png", "alt": "…", "caption": "…"},
@@ -133,7 +135,7 @@ All, Unanswered, Flagged, Answered, and one chip for each label in use. On wide 
 ## Design rules
 
 Do:
-- Show **one item in focus**. The passage comes first (serif, quoted with a thin rule), then the question,
+- Show **one item in focus**. The passage comes first (quoted with a thin rule), then the question,
   then the choices. Metadata goes in small muted fields.
 - Make the choices large (≥48 px) with a key number on each. The selected state is filled in ink with a ✓.
   Accept, reject and skip also get a glyph (✓ ✕ –) and a tint, never colour alone.
