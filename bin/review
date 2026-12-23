@@ -18,17 +18,20 @@
 # Names: lowercase letters, digits, '-'; e.g. mkb, iknos, mkb-pr12 (for a branch or worktree).
 # Guide for new projects: https://$REVIEW_DOMAIN/docs
 set -euo pipefail
-ROOT=${REVIEW_ROOT:-/work/reviewserver}
+ROOT=${REVIEW_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}
 [[ -f $ROOT/.env ]] && { set -a; . "$ROOT/.env"; set +a; }
 DOMAIN=${REVIEW_DOMAIN:?set REVIEW_DOMAIN in $ROOT/.env}
 DEVHOST=${DEVBOX_HOST:-devbox}
+SCHEME=${REVIEW_SCHEME:-https}
+SERVE_ROOT=${REVIEW_SERVE_ROOT:-/work}   # the folder the hub mounts at the same path
 DONE_TTL_DAYS=${DONE_TTL_DAYS:-7}
 SITES=$ROOT/sites APPS=$ROOT/apps META=$ROOT/meta
 NAME_RE='^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$'
 KIND_RE='^(review|dashboard|log)$'
 
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }   # GNU or BSD/macOS stat
 die() { echo "review: $*" >&2; exit 1; }
-url() { echo "https://$1.$DOMAIN/"; }
+url() { echo "$SCHEME://$1.$DOMAIN/"; }
 check_name() { [[ $1 =~ $NAME_RE ]] || die "bad name '$1': use a-z, 0-9 and '-' (max 40), e.g. mkb or mkb-pr12"; }
 check_kind() { [[ $1 =~ $KIND_RE ]] || die "bad kind '$1': use review, dashboard or log"; }
 
@@ -101,7 +104,7 @@ meta_label() {
 	if [[ $meta_status == done ]]; then
 		local now rem days
 		now=$(date +%s)
-		local da=${meta_done_at:-$(stat -c %Y "$META/$1" 2>/dev/null || echo "$now")}
+		local da=${meta_done_at:-$(mtime "$META/$1" 2>/dev/null || echo "$now")}
 		rem=$(( DONE_TTL_DAYS * 86400 - (now - da) ))
 		if (( rem <= 0 )); then
 			echo "done (due)"
@@ -119,7 +122,7 @@ prune() { # remove broken static links (>1h), expired completed reviews (>DONE_T
 	now=$(date +%s)
 	for d in "$SITES"/*; do
 		[[ -L $d && ! -e $d ]] || continue
-		(( now - $(stat -c %Y "$d") < 3600 )) && continue
+		(( now - $(mtime "$d") < 3600 )) && continue
 		local t; t=$(readlink "$d")
 		name=${d##*/}
 		rm -f "$d" "$META/$name" && n=$((n + 1))
@@ -135,7 +138,7 @@ prune() { # remove broken static links (>1h), expired completed reviews (>DONE_T
 			fi
 			read_meta "$name"
 			[[ $meta_kind == review && $meta_status == done ]] || continue
-			local da=${meta_done_at:-$(stat -c %Y "$f")}
+			local da=${meta_done_at:-$(mtime "$f")}
 			if (( prune_done == 1 || now - da >= ttl_sec )); then
 				rm -f "$APPS/$name" "$META/$name"
 				if [[ -L $SITES/$name ]]; then rm -f "$SITES/$name"; fi
@@ -155,10 +158,10 @@ link)
 	check_name "$2"
 	dir=$(readlink -f "$3") || die "no such directory: $3"
 	[[ -d $dir ]] || die "not a directory: $3"
-	[[ $dir == /work/* ]] || die "$dir: only folders under /work can be served (the hub mounts /work)"
+	[[ $dir == "$SERVE_ROOT"/* ]] || die "$dir: only folders under $SERVE_ROOT can be served (the hub mounts $SERVE_ROOT)"
 	claim "$2" "static $dir"
 	rm -f "$APPS/$2"
-	ln -sfn "$dir" "$SITES/.$2.tmp" && mv -Tf "$SITES/.$2.tmp" "$SITES/$2"
+	ln -sfn "$dir" "$SITES/.$2.tmp" && { mv -Tf "$SITES/.$2.tmp" "$SITES/$2" 2>/dev/null || { rm -f "$SITES/$2"; mv -f "$SITES/.$2.tmp" "$SITES/$2"; }; }
 	if [[ -n $kind_arg ]]; then write_meta "$2" "$kind_arg" pending ""; fi
 	url "$2"
 	;;
@@ -220,15 +223,15 @@ ls)
 		t=$(readlink "$d"); [[ -d $d ]] || t="$t  (MISSING)"
 		printf '%-24s %-7s %-14s %s\n' "$n" "static" "$(meta_label "$n")" "$t"
 	done | sort
-	echo "index: https://$DOMAIN/"
+	echo "index: $SCHEME://$DOMAIN/"
 	;;
 answers)
 	[[ $# -le 3 ]] || die "usage: review answers [NAME [PAGE|--latest]]"
 	if [[ $# == 1 ]]; then
-		curl -fsS "${REVIEW_API_BASE:-https://$DOMAIN}/api/answers"
+		curl -fsS "${REVIEW_API_BASE:-$SCHEME://$DOMAIN}/api/answers"
 	elif [[ $# == 2 ]]; then
 		check_name "$2"
-		base=${REVIEW_API_BASE:-https://$2.$DOMAIN}
+		base=${REVIEW_API_BASE:-$SCHEME://$2.$DOMAIN}
 		if [[ $latest_flag == 1 ]]; then
 			pid=$(curl -fsS "$base/api/answers" | python3 -c 'import json,sys; p=json.load(sys.stdin).get("pages",[]); print(p[0]["page_id"] if p else "")')
 			[[ -n $pid ]] || die "no answers submitted yet for '$2'"
@@ -238,7 +241,7 @@ answers)
 		fi
 	else
 		check_name "$2"
-		base=${REVIEW_API_BASE:-https://$2.$DOMAIN}
+		base=${REVIEW_API_BASE:-$SCHEME://$2.$DOMAIN}
 		code=$(curl -sS -o /tmp/review-ans.$$ -w '%{http_code}' "$base/api/answers/$3")
 		if [[ $code == 200 ]]; then
 			cat /tmp/review-ans.$$

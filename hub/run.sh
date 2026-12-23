@@ -7,6 +7,7 @@
 set -u
 ROOT=${REVIEW_ROOT:-/work/reviewserver}
 DOMAIN=${REVIEW_DOMAIN:?set REVIEW_DOMAIN}
+SCHEME=${REVIEW_SCHEME:-https}   # http for the local quickstart (compose.local.yaml)
 DONE_TTL_DAYS=${DONE_TTL_DAYS:-7}
 CONF=$ROOT/hub/Caddyfile
 GEN=/srv/gen
@@ -65,8 +66,8 @@ generate() {
 		extra=""
 		[ -n "$m_status" ] && extra=",\"status\":\"$m_status\""
 		[ "$m_done_at" != "0" ] && extra="$extra,\"done_at\":$m_done_at"
-		printf '{"name":"%s","type":"app","kind":"%s"%s,"target":"%s","url":"https://%s.%s/","ok":true,"updated":%s}\n' \
-			"$n" "$m_kind" "$extra" "$up" "$n" "$DOMAIN" "$t" >>"$json.items"
+		printf '{"name":"%s","type":"app","kind":"%s"%s,"target":"%s","url":"%s://%s.%s/","ok":true,"updated":%s}\n' \
+			"$n" "$m_kind" "$extra" "$up" "$SCHEME" "$n" "$DOMAIN" "$t" >>"$json.items"
 	done
 	for d in "$ROOT"/sites/*; do
 		[ -e "$d" ] || [ -L "$d" ] || continue
@@ -87,8 +88,8 @@ generate() {
 		extra=""
 		[ -n "$m_status" ] && extra=",\"status\":\"$m_status\""
 		[ "$m_done_at" != "0" ] && extra="$extra,\"done_at\":$m_done_at"
-		printf '{"name":"%s","type":"static","kind":"%s"%s,"target":"%s","url":"https://%s.%s/","ok":%s,"updated":%s}\n' \
-			"$n" "$m_kind" "$extra" "$(printf %s "$tgt" | sed 's/[\\"]/\\&/g')" "$n" "$DOMAIN" "$ok" "$t" >>"$json.items"
+		printf '{"name":"%s","type":"static","kind":"%s"%s,"target":"%s","url":"%s://%s.%s/","ok":%s,"updated":%s}\n' \
+			"$n" "$m_kind" "$extra" "$(printf %s "$tgt" | sed 's/[\\"]/\\&/g')" "$SCHEME" "$n" "$DOMAIN" "$ok" "$t" >>"$json.items"
 	done
 	render_index <"$recs" >"$GEN/index.html.new"
 	mv "$GEN/index.html.new" "$GEN/index.html"
@@ -99,7 +100,7 @@ generate() {
 	} >"$json"
 	mv "$json" "$GEN/sites.json"
 	rm -f "$json.items" "$recs"
-	sed "s|__DOMAIN__|$DOMAIN|g" "$ROOT/hub/docs.html" >"$GEN/docs.html.new" && mv "$GEN/docs.html.new" "$GEN/docs.html"
+	sed -e "s|https://\([a-z0-9&;<>-]*\.\)\{0,1\}__DOMAIN__|$SCHEME://\1__DOMAIN__|g" -e "s|__DOMAIN__|$DOMAIN|g" "$ROOT/hub/docs.html" >"$GEN/docs.html.new" && mv "$GEN/docs.html.new" "$GEN/docs.html"
 	mv "$apps" "$GEN/apps.caddy"
 }
 
@@ -107,7 +108,7 @@ generate() {
 # Sections: Pending reviews (branches folded under shortest pending prefix; idle > STALE_DAYS under Older),
 # Completed reviews (with auto-removal countdown), Dashboards, Development logs.
 render_index() {
-	awk -F'\t' -v dom="$DOMAIN" -v now="$(date +%s)" -v stale="${STALE_DAYS:-14}" -v ttl="${DONE_TTL_DAYS:-7}" -v stamp="$(date -u '+%Y-%m-%d %H:%M UTC')" '
+	awk -F'\t' -v dom="$DOMAIN" -v scheme="$SCHEME" -v now="$(date +%s)" -v stale="${STALE_DAYS:-14}" -v ttl="${DONE_TTL_DAYS:-7}" -v stamp="$(date -u '+%Y-%m-%d %H:%M UTC')" '
 	function esc(s) { gsub(/&/,"\\&amp;",s); gsub(/</,"\\&lt;",s); gsub(/>/,"\\&gt;",s); return s }
 	function ago(t,  d) { d = now - t; if (d < 0) d = 0; if (d < 3600) return int(d/60+0.5) " min ago"; if (d < 86400) return int(d/3600+0.5) " h ago"; return int(d/86400+0.5) " d ago" }
 	function left_str(da,  rem, days) {
@@ -116,7 +117,7 @@ render_index() {
 		days = int((rem + 86399) / 86400)
 		return "removes in " days " d"
 	}
-	function link(n) { return "<a href=\"https://" n "." dom "/\">" n "</a>" }
+	function link(n) { return "<a href=\"" scheme "://" n "." dom "/\">" n "</a>" }
 	function sort_desc(arr, cnt, key,  i, j, v) {
 		for (i = 2; i <= cnt; i++) {
 			v = arr[i]

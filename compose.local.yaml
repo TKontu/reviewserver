@@ -1,0 +1,54 @@
+# Local quickstart: the hub on your own machine, no Traefik, DNS, NFS or TLS.
+#
+#   cp .env.local.example .env
+#   docker compose -f compose.local.yaml up -d
+#   bin/review link demo templates/doc-review      # → http://demo.localhost:8700/
+#
+# Browsers resolve *.localhost to your own machine, so every site gets its own host name with no setup.
+# Run compose from the repo folder: ${PWD} is mounted at the same path inside the containers, so the
+# absolute symlinks `review link` writes resolve there too. Project folders under $HOME are mounted
+# read-only at the same path (set REVIEW_SERVE_ROOT in .env to serve a different tree).
+name: review-hub-local
+
+services:
+  hub:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "${PWD}/hub/run.sh"]
+    environment:
+      REVIEW_ROOT: ${PWD}
+      REVIEW_DOMAIN: ${REVIEW_DOMAIN:-localhost:8700}
+      REVIEW_SCHEME: http
+    ports:
+      - "127.0.0.1:${HUB_PORT:-8700}:80"
+    volumes:
+      - ${REVIEW_SERVE_ROOT:-${HOME}}:${REVIEW_SERVE_ROOT:-${HOME}}:ro
+      - ${PWD}:${PWD}:ro
+    tmpfs:
+      - /srv/gen
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # `review app NAME PORT` reaches servers on this machine
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/_health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  answers:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python3", "${PWD}/hub/answers.py"]
+    environment:
+      ANSWERS_DIR: /data
+      PORT: "8080"
+    volumes:
+      - ${PWD}:${PWD}:ro
+      - answers:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/_health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  answers:
