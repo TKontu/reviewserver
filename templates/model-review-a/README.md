@@ -5,6 +5,8 @@ A page format for reviewing 3D models and simulated systems. The 3D view is the 
 panel on the right, and the **report** (prose, figures, tables, assumptions, downloads) is a separate page
 behind a link. The top bar holds no controls. No build step, no framework.
 
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
+
 ```
 model-review.css    viewer: tokens (light + dark), top bar, side panels / phone sheets, controls, results primitives
 model-review.js     createReview(config): shell, three.js + orbit controls, picking, legend, help, theme
@@ -105,7 +107,7 @@ Classes for your own HTML: `mr-kpis`/`mr-kpi`, `mr-check` (check × variant grid
 6. **Results first as status:** key figures, then pass / warn / fail chips (green < 0.7 of the limit,
    amber 0.7 to 1, red ≥ 1, unless the project defines otherwise), then detail.
 7. **Numbers:** tabular figures, units always shown (`<span class="u">kN</span>`), sensible precision, a real minus (−).
-8. **Visual language:** Inter for UI, Source Serif 4 for report body text, neutral greys and one accent
+8. **Visual language:** Inter for UI and report text; serif only for captions and special highlights, neutral greys and one accent
    (`--accent`), spacing scale `--s1`…`--s6`, no ad-hoc colours. Data colours must appear in the legend.
 9. **Both themes must work.** Scene items drawn in white on dark must switch colour in `onTheme`.
 10. **Performance:** render on demand (`requestRender`), animate only through `ctx.loop`, keep the

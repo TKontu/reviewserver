@@ -2,10 +2,12 @@
 
 One self-contained HTML file for choosing between **2–4 alternatives** (designs, approaches, models,
 vendors, wordings) against criteria, ending in **one recorded decision**. Same family as `../doc-review/`:
-the 52 px top line with one **Review** menu, Inter for the UI and Source Serif 4 for the text, the same
+the 52 px top line with one **Review** menu, Inter for the UI and text (serif only for figure captions), the same
 colours, dark palette, theme toggle (stored under the shared `doc-review:theme` key), margin bubbles and
 phone bottom sheets. No framework, no build step. The only external requests are the two
 `@fontsource-variable` stylesheets from jsdelivr; offline the page uses system fonts.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 Preview: open `/compare/` on the hub site that serves `templates/`.
 

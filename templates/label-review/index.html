@@ -22,7 +22,7 @@
   --decision:#00806a; --decision-bg:rgba(0,158,115,.13);
   --note:#8a6d00;     --note-bg:rgba(230,159,0,.16);
   --meta:#5d6470;     --meta-bg:transparent;
-  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,'Bitstream Charter',Georgia,serif;
+  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,Georgia,serif; /* captions and subtitle only */
   --sans:'Inter Variable',Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
   color-scheme:light dark;
@@ -101,14 +101,14 @@ body.rail #stage{max-width:1120px;display:grid;grid-template-columns:300px minma
 /* the quoted passage */
 .ctxbtn{border:0;background:transparent;padding:2px 0;cursor:pointer;font-size:12.5px;color:var(--ink-3);display:inline-flex;gap:5px;align-items:center;min-height:28px}
 .ctxbtn:hover{color:var(--ink)}
-.ctx{font:16px/1.55 var(--serif);color:var(--ink-3);margin:0 0 6px}
-.passage{font:19px/1.6 var(--serif);font-optical-sizing:auto;color:var(--ink);margin:2px 0 10px;padding-left:14px;border-left:2px solid var(--rule);
+.ctx{font:14px/1.55 var(--sans);color:var(--ink-3);margin:0 0 6px}
+.passage{font:16px/1.6 var(--sans);font-optical-sizing:auto;color:var(--ink);margin:2px 0 10px;padding-left:14px;border-left:2px solid var(--rule);
   font-kerning:normal;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 mark.hl{background:var(--note-bg);color:inherit;border-radius:2px;text-decoration:underline solid var(--note) 1.5px;text-underline-offset:3px;
   box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.hlnote{font:italic 13px/1.4 var(--serif);color:var(--ink-3);margin:-4px 0 10px 14px}
+.hlnote{font:italic 12.5px/1.4 var(--sans);color:var(--ink-3);margin:-4px 0 10px 14px}
 .fig{margin:4px 0 12px}.fig img{display:block;max-width:100%;height:auto;border-radius:4px;border:1px solid var(--rule);background:#fff}
-.fig figcaption{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.fig figcaption{font:13.5px/1.4 var(--serif);color:var(--ink-3);margin-top:4px}
 .kv{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--ink-3)}
 .kv span b{font-weight:500;color:var(--ink-2)}
 /* model suggestion: hidden until asked for */
@@ -187,7 +187,7 @@ body:not(.rail) #list{position:fixed;z-index:40;left:50%;top:76px;width:min(560p
 .row:hover{background:var(--hover)}
 .row.cur{background:var(--hover);box-shadow:inset 2px 0 0 var(--focus)}
 .row .i{font:11.5px var(--mono);color:var(--ink-3);text-align:right}
-.row .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2);font-family:var(--serif);font-size:14px}
+.row .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2);font-size:13.5px}
 .row .a{font-size:12px;color:var(--ink);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;align-items:center}
 .row .a .none{color:var(--ink-3)}
 .row .a .fl{color:var(--issue)}
@@ -221,7 +221,7 @@ body:not(.rail) #list{position:fixed;z-index:40;left:50%;top:76px;width:min(560p
   #card{border-radius:0;box-shadow:none;min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px);display:flex;flex-direction:column}
   .ch{padding:12px 10px 0 18px}
   .cb{padding:8px 18px 4px;flex:1}
-  .passage{font-size:18px;line-height:1.55;padding-left:12px}
+  .passage{font-size:15.5px;line-height:1.55;padding-left:12px}
   .dock{position:sticky;bottom:0;border-radius:14px 14px 0 0;padding:12px 14px calc(10px + env(safe-area-inset-bottom));
     box-shadow:0 -6px 20px rgba(0,0,0,.08);border-top:1px solid var(--chrome-line);z-index:5}
   .opt{min-height:50px}
