@@ -1,24 +1,24 @@
 {
-  "schema": "northstar/1",
-  "goal": "Nine out of ten support questions get a correct, sourced answer without a human hand-off.",
-  "metric": {"name": "Correct sourced answers", "unit": "%", "direction": "up", "short": "Answered"},
+  "schema": "northstar/2",
+  "goal": "Nine out of ten support questions get a correct, sourced answer without a hand-off to a person.",
+  "metric": {"name": "Questions answered correctly, with a source, without hand-off", "unit": "%", "direction": "up", "kind": "outcome"},
   "target": {"value": 90, "by": "2027-03-31"},
-  "baseline": {"value": 41, "date": "2026-10-01", "note": "First benchmark run"},
-  "current": {"date": "2026-12-14", "numerator": 158, "denominator": 220},
+  "baseline": {"value": 41, "date": "2026-10-01"},
   "history": [
-    {"date": "2026-10-01", "value": 41},
-    {"date": "2026-10-20", "value": 48.6},
-    {"date": "2026-11-05", "value": 55.0},
-    {"date": "2026-11-19", "value": 61.4},
-    {"date": "2026-12-01", "value": 66.8},
-    {"date": "2026-12-14", "numerator": 158, "denominator": 220}
+    {"date": "2026-10-01", "value": 41, "ref": "run 9"},
+    {"date": "2026-10-20", "value": 48.6, "ref": "run 10"},
+    {"date": "2026-11-05", "value": 55.0, "ref": "run 11"},
+    {"date": "2026-11-19", "value": 61.4, "ref": "run 12"},
+    {"date": "2026-12-01", "value": 66.8, "ref": "run 13"},
+    {"date": "2026-12-14", "numerator": 158, "denominator": 220, "ref": "run 14"}
   ],
-  "slices": [
-    {"id": "billing", "label": "Billing questions", "numerator": 71, "denominator": 84},
-    {"id": "setup", "label": "Setup questions", "numerator": 62, "denominator": 90},
-    {"id": "outage", "label": "Outage questions", "numerator": 25, "denominator": 46, "note": "Needs the status feed"}
-  ],
-  "basis": {"method": "Benchmark of 220 frozen questions; an LLM judge checks each answer against its source, and a support lead spot-checks 10 %.", "by": "mixed", "experts": 1, "confidence": "medium"},
-  "sources": [{"label": "Benchmark run 14", "ref": "runs/bench-14/summary.json"}],
-  "status": {"mode": "derived"}
+  "measured": {
+    "method": "Frozen benchmark of 220 real questions. An LLM judge checks each answer against the passage it cites; a support lead spot-checks 10 % and the judge agrees on 21 of 22.",
+    "source": "runs/bench-14/summary.json",
+    "by": "LLM judge plus one expert spot check"
+  },
+  "guardrails": [
+    {"name": "Answer time, 95th percentile", "value": 470, "threshold": 500, "limit": "max", "unit": "ms"},
+    {"name": "Confidently wrong answers", "value": 3.4, "threshold": 3, "limit": "max", "unit": "%"}
+  ]
 }

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" font-family="Inter,system-ui,sans-serif" font-size="12">
-<rect width="640" height="200" fill="#fff"/>
-<g stroke="#e3e6ea"><line x1="60" y1="30" x2="620" y2="30"/><line x1="60" y1="80" x2="620" y2="80"/><line x1="60" y1="130" x2="620" y2="130"/></g>
-<line x1="60" y1="170" x2="620" y2="170" stroke="#6b717a"/>
-<g fill="#6b717a" text-anchor="end"><text x="52" y="174">0</text><text x="52" y="134">200</text><text x="52" y="84">400</text><text x="52" y="34">600 ms</text></g>
-<line x1="60" y1="45" x2="620" y2="45" stroke="#1d1f22" stroke-dasharray="4 4"/><text x="616" y="40" text-anchor="end" fill="#1d1f22">budget 500 ms</text>
-<g><rect x="120" y="113" width="120" height="57" fill="#9aa3ad"/><rect x="380" y="78" width="120" height="92" fill="#0b5cad"/></g>
-<g text-anchor="middle" fill="#1d1f22"><text x="180" y="105">230 ms</text><text x="440" y="70">370 ms</text><text x="180" y="190">Run 12</text><text x="440" y="190">Run 13 (re-ranker)</text></g>
-</svg>

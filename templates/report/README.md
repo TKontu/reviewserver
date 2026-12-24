@@ -2,8 +2,10 @@
 
 The standard page for studies, analyses and the "report / technical overview" behind the Report link of a
 3D review viewer (`../model-review-a/`). It looks like a technical-journal paper and belongs to the same
-family as `../doc-review/` and `../model-review-a/`: the same 52 px top line, Inter for the UI, Source Serif 4
+family as `../doc-review/` and `../model-review-a/`: the same 52 px top line, Inter for the UI and text (serif, Source Serif 4, only for captions and the subtitle)
 for the text, the same colours, chips, callouts and theme toggle.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 ```
 report.css    paper column, blocks, phone layout, A4 print
@@ -128,7 +130,7 @@ MathJax. A following `<p class="eq-where">` explains the symbols.
 <div class="eq" id="eq-margin">S<sub>F</sub> = σ<sub>W,S1</sub> · (1 − σ<sub>m</sub>/R<sub>m</sub>) / σ<sub>a</sub>  ≥  1.5</div>
 ```
 
-Inline symbols in the text: `<i class="v">σ</i><sub>a</sub>` (serif italic).
+Inline symbols in the text: `<i class="v">σ</i><sub>a</sub>` (italic).
 
 **Cross-references.** An empty link to a numbered thing is filled in: `<a href="#fig-haigh"></a>` →
 "Figure 4", `#tab-…` → "Table 2", `#sec-…` → "Section 3" / "Appendix A", `#eq-…` → "(2)", `#ref-…` →
@@ -172,13 +174,13 @@ the script. Generate projects' reports from their own pipeline with it, or write
 
 - **≤ 760 px:** 48 px top line with icons only, edge-to-edge paper, 17.5 px text, two key figures per row,
   tables scroll sideways inside `.tw`, contents as a bottom sheet. No horizontal page scroll at 390 px.
-- **Print (A4):** no top line, lightbox or back link; 10.5 pt serif; the contents print as a two-column
+- **Print (A4):** no top line, lightbox or back link; 10.5 pt Inter; the contents print as a two-column
   list after the key figures; figures, tables, callouts and equations do not split across pages; headings
   stay with their text; each appendix starts a page; download links print their file name.
 
 ## Design rules: keep these
 
-- **The paper dominates.** One centred column, Source Serif 4 at 18/1.6, a measure of about 70 characters,
+- **The paper dominates.** One centred column, Inter at 15/1.6, a measure of about 70 characters,
   on the muted `#eef0f3` background. Inter only for UI, captions, tables, key figures and labels.
 - **One minimal top line.** Title, muted meta, quiet icon buttons (3D view, Contents, theme). No chips,
   counters, tabs or second toolbars. Same values as doc-review and model-review-a; change them there too.

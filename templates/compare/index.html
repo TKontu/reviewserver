@@ -22,7 +22,7 @@
   --note:#8a6d00;     --note-bg:rgba(230,159,0,.16);
   --meta:#5d6470;
   --best-bg:rgba(29,31,34,.045);
-  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,'Bitstream Charter',Georgia,serif;
+  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,Georgia,serif; /* captions and subtitle only */
   --sans:'Inter Variable',Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
   color-scheme:light dark;
@@ -97,30 +97,30 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 #lines path{fill:none;stroke-width:1.25}
 
 /* ---------- paper typography ---------- */
-.doc{font:17px/1.6 var(--serif);font-optical-sizing:auto;color:var(--ink);font-kerning:normal}
+.doc{font:15px/1.6 var(--sans);font-optical-sizing:auto;color:var(--ink);font-kerning:normal}
 .doc .kick{font:600 11px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:0 0 10px}
-.doc .dtitle{font:650 28px/1.2 var(--serif);margin:0 0 10px;letter-spacing:-.012em}
+.doc .dtitle{font:650 24px/1.2 var(--sans);margin:0 0 10px;letter-spacing:-.012em}
 .doc .ctx{margin:0 0 12px;color:var(--ink-2);max-width:68ch}
 .doc .dmeta{font:13px/1.5 var(--sans);color:var(--ink-3);margin:0}
 .doc button,.doc select,.doc textarea{font-family:var(--sans)}
-.doc h2{font:640 19px/1.3 var(--serif);margin:40px 0 14px;letter-spacing:-.005em}
+.doc h2{font:640 17px/1.3 var(--sans);margin:40px 0 14px;letter-spacing:-.005em}
 details.bgf{margin:6px 0 0;padding-bottom:18px;border-bottom:1px solid var(--rule)}
 details.bgf>summary{cursor:pointer;font:13px/1.5 var(--sans);color:var(--ink-2);list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0;min-height:32px}
 details.bgf>summary::-webkit-details-marker{display:none}
 details.bgf>summary::before{content:"▸";font-size:11px;color:var(--ink-3);transition:transform .15s}
 details.bgf[open]>summary::before{transform:rotate(90deg)}
-details.bgf p{margin:8px 0 10px;max-width:68ch;font-size:16px;color:var(--ink-2)}
+details.bgf p{margin:8px 0 10px;max-width:68ch;font-size:14.5px;color:var(--ink-2)}
 .nobg{padding-bottom:18px;border-bottom:1px solid var(--rule)}
 
 /* ---------- alternatives ---------- */
 .alts{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px}
 .card{position:relative;border:1px solid var(--rule);border-radius:8px;padding:14px 16px 12px;background:transparent;display:flex;flex-direction:column;min-width:0;transition:box-shadow .15s,border-color .15s}
 .card .ch{display:flex;align-items:flex-start;gap:9px;margin:0 0 8px}
-.card h3{font:620 17.5px/1.3 var(--serif);margin:0;flex:1;min-width:0}
-.card .sum{font-size:15px;line-height:1.55;margin:0 0 10px;color:var(--ink)}
+.card h3{font:620 15.5px/1.3 var(--sans);margin:0;flex:1;min-width:0}
+.card .sum{font-size:14px;line-height:1.55;margin:0 0 10px;color:var(--ink)}
 .card figure{margin:0 0 10px}
 .card figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fffefb}
-.card figcaption{font:12px/1.4 var(--sans);color:var(--ink-3);margin-top:4px}
+.card figcaption{font:13px/1.4 var(--serif);color:var(--ink-3);margin-top:4px}
 .facts{margin:auto 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font:12.5px/1.45 var(--sans);padding-top:8px;border-top:1px solid var(--rule)}
 .facts dt{color:var(--ink-3)}.facts dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
 .cfoot{display:flex;align-items:center;gap:6px;margin-top:8px;min-height:30px}
@@ -151,7 +151,7 @@ table.mx{width:100%;border-collapse:collapse;font:14px/1.4 var(--sans);table-lay
 .critb .cl{display:block;font-weight:600;color:var(--ink)}
 .critb .cs{display:block;font-size:12px;color:var(--ink-3);margin-top:1px}
 .wt{font:12px var(--sans);color:var(--ink-3);font-variant-numeric:tabular-nums}
-.val{font-variant-numeric:tabular-nums lining-nums;font-size:15px;color:var(--ink)}
+.val{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink)}
 .val .u{font-size:12px;color:var(--ink-3);margin-left:2px}
 .txt{font-size:13.5px;color:var(--ink)}
 .line2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
@@ -202,7 +202,7 @@ td.best .val{font-weight:650}
 
 /* ---------- decision ---------- */
 .dec{margin-top:40px;padding-top:4px;border-top:1px solid var(--rule)}
-.dq{font-size:15.5px;color:var(--ink-2);margin:0 0 12px}
+.dq{font-size:14.5px;color:var(--ink-2);margin:0 0 12px}
 .dopts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .dopt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--chrome-line);background:var(--paper);border-radius:8px;padding:6px 12px 6px 8px;min-height:44px;cursor:pointer;font:14px/1.3 var(--sans);text-align:left}
 .dopt:hover{border-color:var(--ink-3)}
@@ -278,8 +278,8 @@ textarea.note,.dec textarea{width:100%;min-height:52px;resize:vertical;border:1p
   #bar .in{padding:0 6px 0 14px;height:48px}
   #bar .sub{display:none}
   #altstrip{display:flex}
-  .doc .dtitle{font-size:23px}
-  .doc{font-size:16.5px}
+  .doc .dtitle{font-size:21px}
+  .doc{font-size:15px}
   #menu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;border-radius:14px 14px 0 0;max-height:75vh;overflow:auto;
     padding:14px 10px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);font-size:14.5px}
   #menu::before{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--rule)}
@@ -305,7 +305,7 @@ textarea.note,.dec textarea{width:100%;min-height:52px;resize:vertical;border:1p
   .mxwrap{display:block!important}#mlist{display:none!important}
   .alts{display:grid!important}
   details.bgf>*{display:block}
-  #notes{display:block;margin-top:18pt;border-top:.5pt solid #000;padding-top:8pt;font:9pt/1.4 var(--serif)}
+  #notes{display:block;margin-top:18pt;border-top:.5pt solid #000;padding-top:8pt;font:9pt/1.4 var(--sans)}
   #notes ol{padding-left:18pt;margin:0}#notes li{margin:0 0 4pt;break-inside:avoid}
   .mx tr{break-inside:avoid}
 }

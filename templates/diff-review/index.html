@@ -22,7 +22,7 @@
   --del:#c0461b; --del-bg:rgba(213,94,0,.10);
   --mv:#0a6aa6;  --mv-bg:rgba(0,114,178,.11);
   --rep:#5b5f97; --grp:#8a6d00;
-  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,'Bitstream Charter',Georgia,serif;
+  --serif:'Source Serif 4 Variable','Source Serif 4','Iowan Old Style',Charter,Georgia,serif; /* captions and subtitle only */
   --sans:'Inter Variable',Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
   color-scheme:light dark;
@@ -104,28 +104,28 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 #stage.clean #left,#stage.clean #right,#stage.clean #lines{visibility:hidden}
 
 /* ---------- document typography (doc-review) ---------- */
-.doc{font:18.5px/1.6 var(--serif);font-optical-sizing:auto;color:var(--ink);font-kerning:normal;font-variant-numeric:oldstyle-nums proportional-nums;hyphens:auto;-webkit-hyphens:auto}
-.doc .dtitle{font:650 30px/1.18 var(--serif);margin:0 0 8px;letter-spacing:-.012em}
-.doc .dsub{font:italic 17px/1.45 var(--serif);color:var(--ink-2);margin:0 0 6px}
+.doc{font:15px/1.6 var(--sans);font-optical-sizing:auto;color:var(--ink);font-kerning:normal;hyphens:auto;-webkit-hyphens:auto}
+.doc .dtitle{font:650 25px/1.2 var(--sans);margin:0 0 8px;letter-spacing:-.012em}
+.doc .dsub{font:italic 16.5px/1.45 var(--serif);color:var(--ink-2);margin:0 0 6px}
 .doc .dmeta{font:13px/1.5 var(--sans);color:var(--ink-3);margin:0 0 36px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
 .doc .dmeta .vw{color:var(--ink-2);font-weight:550}
-.doc h2{font:640 20px/1.3 var(--serif);letter-spacing:-.005em;margin:34px 0 10px}
-.doc h3{font:600 italic 18px/1.4 var(--serif);margin:24px 0 6px}
+.doc h2{font:640 17.5px/1.3 var(--sans);letter-spacing:-.005em;margin:34px 0 10px}
+.doc h3{font:600 15.5px/1.4 var(--sans);margin:24px 0 6px}
 .doc p{margin:0 0 14px}
-.doc p.abstract{font-size:16.5px;color:var(--ink-2);margin:0 28px 24px}
-.doc p.abstract::before{content:"Abstract. ";font-weight:600;font-variant:small-caps;color:var(--ink)}
+.doc p.abstract{font-size:14px;color:var(--ink-2);margin:0 28px 24px}
+.doc p.abstract::before{content:"Abstract. ";font-weight:600;color:var(--ink)}
 .doc blockquote{margin:0 0 14px;padding-left:18px;border-left:2px solid var(--rule);color:var(--ink-2)}
 .doc .li{position:relative;padding-left:24px;margin:0 0 6px}
 .doc .li::before{content:"–";position:absolute;left:6px;color:var(--ink-3)}
-.doc .code{font:14px/1.55 var(--mono);white-space:pre-wrap;background:rgba(127,127,127,.08);padding:10px 14px;border-radius:3px;overflow-wrap:anywhere;margin:0 0 14px}
-.doc .caption{font:14px/1.5 var(--sans);color:var(--ink-2);margin:-4px 0 18px}
+.doc .code{font:13px/1.55 var(--mono);white-space:pre-wrap;background:rgba(127,127,127,.08);padding:10px 14px;border-radius:3px;overflow-wrap:anywhere;margin:0 0 14px}
+.doc .caption{font:14px/1.5 var(--serif);color:var(--ink-2);margin:-4px 0 18px}
 /* side by side columns */
-.sbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;font-size:16px;line-height:1.55}
+.sbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;font-size:14px;line-height:1.55}
 .sbs .colh{font:600 11px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);padding:0 0 8px;margin:0 0 18px;border-bottom:1px solid var(--rule);position:sticky;top:52px;background:var(--paper);z-index:2;padding-top:8px}
 .sbs .cell{min-width:0}
 .sbs .cell.gap{border-top:1px dashed var(--rule);margin:10px 0 14px;align-self:start}
 .sbs .cell.old{color:var(--ink-2)}
-.sbs h2{font-size:18px;margin-top:28px}.sbs h3{font-size:16.5px}
+.sbs h2{font-size:16px;margin-top:28px}.sbs h3{font-size:14.5px}
 .sbs p.abstract{font-size:15px;margin:0 0 20px}
 
 /* ---------- change marks: decoration + glyph + tint ---------- */
@@ -165,7 +165,7 @@ kbd{font:11px var(--mono);border:1px solid var(--chrome-line);border-bottom-widt
 .st.accept{color:var(--decision)}.st.accept::before{content:"✓ "}
 .st.reject{color:var(--issue)}.st.reject::before{content:"✗ "}
 .st.revise{color:var(--rep)}.st.revise::before{content:"↻ "}
-.dp{margin:2px 0 5px;font:13px/1.45 var(--serif);display:grid;grid-template-columns:auto 1fr;gap:1px 6px}
+.dp{margin:2px 0 5px;font:12.5px/1.45 var(--sans);display:grid;grid-template-columns:auto 1fr;gap:1px 6px}
 .dp .sg{font:700 11px/1.6 var(--sans);color:var(--x)}
 .dp .tx{overflow-wrap:anywhere;color:var(--ink-2)}
 .dp .tx.d{text-decoration:line-through;text-decoration-color:var(--del)}
@@ -209,7 +209,7 @@ button.g.help:hover{filter:brightness(1.12)}
 /* dense mode: unselected bubbles fold to one line */
 .dense .bub:not(.on){padding:4px 9px}
 .dense .bub:not(.on) .dp,.dense .bub:not(.on) .why,.dense .bub:not(.on) .kv,.dense .bub:not(.on) .note{display:none}
-.bh .ts{display:none;font-weight:400;color:var(--ink-2);font-family:var(--serif)}
+.bh .ts{display:none;font-weight:400;color:var(--ink-2);font-family:var(--sans)}
 .dense .bub:not(.on) .ts{display:inline}
 .dense .bub:not(.on) .bh{margin:0}.dense .bub:not(.on) .bh .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dense .bub.answered:not(.on) .ans{display:none}
@@ -251,8 +251,8 @@ button.g.help:hover{filter:brightness(1.12)}
   #stage,#stage.side{display:block;margin:0 auto 40px;padding:0}
   #left,#right,#lines{display:none}
   #paper,#stage.side #paper{padding:28px 20px 48px;border-radius:0;box-shadow:none;min-height:0}
-  .doc{font-size:17.5px;line-height:1.6}
-  .doc .dtitle{font-size:24px}
+  .doc{font-size:15px;line-height:1.6}
+  .doc .dtitle{font-size:21px}
   .doc p.abstract{margin:0 0 20px}
   #bar .in{padding:0 6px 0 14px;height:48px}
   #bar .sub{display:none}
@@ -278,7 +278,7 @@ button.g.help:hover{filter:brightness(1.12)}
   .chg{background:none!important;box-shadow:none!important}
   .cg{background:none!important;color:#000!important;box-shadow:inset 0 0 0 .5pt #000!important}
   .cg[data-n]::after{content:attr(data-n);font-size:6.5pt;margin-left:1px}
-  #notes{display:block;margin-top:24pt;border-top:.5pt solid #000;padding-top:8pt;font:9pt/1.4 var(--serif)}
+  #notes{display:block;margin-top:24pt;border-top:.5pt solid #000;padding-top:8pt;font:9pt/1.4 var(--sans)}
   #notes ol{padding-left:18pt;margin:0} #notes li{margin:0 0 4pt;break-inside:avoid}
 }
 </style>

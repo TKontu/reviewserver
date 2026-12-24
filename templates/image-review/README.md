@@ -1,12 +1,14 @@
 # image-review: image review page template
 
 One self-contained HTML file in the doc-review family: the same 52 px top line, Inter for the UI and
-Source Serif 4 for captions, the same colours, dark palette, theme toggle (`doc-review:theme`), category
+serif (Source Serif 4) only for captions, the same colours, dark palette, theme toggle (`doc-review:theme`), category
 legend strip, option hints, Review menu and answers contract. The image is the "paper": it sits centred
 on a sheet with a figure title and caption. Comments are **pinned to points or regions on the image**
 and their bubbles sit in the right margin, level with the pin. Metadata (source, scale, file,
 revision) sits in the left margin. No framework or build step; the only external requests are the two
 font stylesheets from jsdelivr, with system fallbacks offline.
+
+**Type rule (all templates):** Inter is the default for everything (body, headings, UI, tables, margin notes). Serif (Source Serif 4) only for figure/table captions and one or two special highlights such as a subtitle; load its stylesheet only where used.
 
 Files: `index.html` (template + example data), `figs/` (example figures, invented), `mkimagereview.py`
 (fills the data block).
@@ -133,7 +135,7 @@ stays local-only; the 404 is the only console noise.
 ## Design rules
 
 Do:
-- Keep the image the largest thing on the page: one sheet, a serif figure title above and a caption
+- Keep the image the largest thing on the page: one sheet, a figure title above and a caption
   below, quiet tools in one row under it.
 - Keep drawings and plots on a white mat even in the dark theme (`"mat": "white"`); use `neutral` for
   renders and photos with their own background.
