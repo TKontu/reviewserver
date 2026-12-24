@@ -13,7 +13,7 @@ model-review.js     createReview(config): shell, three.js + orbit controls, pick
 index.html          opens the bearing example (bearing/) when present; otherwise, or with ?demo, a minimal
                     public fallback with a procedural model (bolted flange, illustrative numbers)
 report-example.html report page for the flange fallback; uses the shared report template in ../report/
-link-bearing.sh     builds bearing/ (gitignored): symlinks to /work/spherical_bearing/review, with
+link-bearing.sh     builds bearing/ (gitignored): symlinks to the bearing review folder ($BEARING_REVIEW), with
                     bearing/style-a/ pointing at this folder's model-review.css and model-review.js
 ```
 

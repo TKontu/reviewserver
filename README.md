@@ -1,96 +1,141 @@
-# reviewserver: one review hub for every project
+# reviewserver
 
-Review pages from every project, each at its own hostname, through one permanent route. A new project
-only registers itself: no new proxy, port, socat stack, Traefik route or devbox restart.
+The human-in-the-loop review workflow for coding agents. Stop reviewing agent output in the terminal:
+agents publish a clean review page, you answer in the margin, the agent reads your answers back as JSON.
+
+**Live demo:** <!-- PUBLIC_DEMO_URL --> (coming soon)
+
+<!-- TODO screenshots (see docs/img/README.md):
+![A doc-review page with answers in the margin](docs/img/doc-review.png)
+![The hub index](docs/img/index.png)
+![review answers in the terminal](docs/img/answers-cli.png)
+-->
+
+## How it works
 
 ```
-https://<name>.$REVIEW_DOMAIN       one project        (index: https://$REVIEW_DOMAIN/)
-   │  DNS: a wildcard that covers *.$REVIEW_DOMAIN → the Traefik host
-   ▼
-Traefik ── one router, wildcard cert *.$REVIEW_DOMAIN       (traefik/50-review.yml.template)
-   ▼  http://$HUB_HOST:$HUB_PORT
-review-hub (Caddy, Portainer stack next to the devbox)     (compose.yaml, hub/)
-   ├─ static: reads /work over NFS directly        sites/<name> → symlink to the project's folder
-   └─ app:    reverse proxy to devbox:<port>      apps/<name>  → "devbox:8740"
+agent ── writes page from a template ──► ~/code/my-project/review/
+agent ── review link my-project ~/code/my-project/review
+you   ── open http://my-project.localhost:8700/ , answer in the margin
+agent ── review answers my-project --latest ──► JSON
 ```
 
-All site-specific values (domain, IPs, NFS export, network) live in `.env` (gitignored; template
-`.env.example`). The repo itself names none of them.
+1. The agent writes a page from a template.
+2. It registers the folder: `review link <name> <dir>`.
+3. You open `http://<name>.localhost:8700/`.
+4. You answer in the margin.
+5. The agent runs `review answers <name> --latest` and gets JSON.
 
-## Using it from a project
+Every project gets its own hostname, so many projects and agents can publish in parallel without a
+shared config, proxy or restart. The hub (Caddy plus a small Python answers backend) picks up a new
+registration within about 3 seconds.
 
-Guide for new projects (send them here): **`https://$REVIEW_DOMAIN/docs`**. Machine-readable list of registered sites: `/sites.json`.
+## 60-second quickstart
+
+Needs Docker with Compose. Run from the repo folder:
 
 ```bash
-R=/work/reviewserver/bin/review       # or: ln -s /work/reviewserver/bin/review ~/.local/bin/
-$R link mkb /work/media_keyboard/review     # static folder  → https://mkb.$REVIEW_DOMAIN/
-$R app  iknos 8740                          # running server → https://iknos.$REVIEW_DOMAIN/
-$R app  gq 8800 --kind dashboard            # section: review (default) | dashboard | log
-$R link mkb-pr12 /work/media_keyboard-wt/review   # a branch/worktree gets its own name
-$R kind NAME review|dashboard|log | done NAME | reopen NAME
-$R ls | answers [NAME [PAGE|--latest]] | rm NAME | url NAME | port | prune [--done]
+cp .env.local.example .env
+docker compose -f compose.local.yaml up -d
+bin/review link demo templates/doc-review
+# open http://demo.localhost:8700/ and answer a few items, then:
+bin/review answers demo --latest
 ```
 
-Live within ~3 s. Put the one `review link …` line in the project's README.
+Notes:
 
-**Rules for pages and servers**
-- The site is at the root of its own hostname, so absolute paths (`/assets/…`, `/api/…`) work. Build
-  with base `/`.
-- App servers listen on `0.0.0.0`, on a port no other app uses (`review port` suggests one; `review
-  app` refuses one that is already claimed). Vite dev server: `--host`, plus
-  `server.allowedHosts: ['.<REVIEW_DOMAIN>']` and `server.hmr.clientPort: 443`.
-- Static files are compressed on the fly and sent with `Cache-Control: no-cache`, so a rebuild shows
-  up on reload. The `.gz` sidecars are no longer needed (they are ignored, so a stale one is never served).
-- Dotfiles (`.git`, `.env`) return 404. Folders without `index.html` show a file listing.
+- `*.localhost` resolves to your own machine natively in browsers; no DNS setup.
+- Folders under `$HOME` can be served (set `REVIEW_SERVE_ROOT` in `.env` for another tree).
+- The CLI is tested on Linux and WSL; macOS is untested.
+- Tested: the CLI and the answers backend. The local compose stack has not yet been run end to end;
+  please report issues.
 
-## Why it stays up when several projects work in parallel
+## Templates
 
-- **Each project has its own hostname.** No shared root, no path prefixes, no clashing `/api`.
-- **One file per name, written atomically.** Agents never edit a shared registry or config, so
-  there are no merge races. `review` refuses to take a name or port another project already holds
-  (`--force` to replace one on purpose).
-- **One bad entry cannot take the hub down.** The hub validates names and upstreams, skips invalid
-  entries, and loads a new config only after `caddy validate` accepts it. Otherwise it keeps the
-  last good one.
-- **Static review does not depend on any dev process.** The hub reads the files from NFS itself, and
-  a built-in `answers` sidecar persists feedback submitted from static `doc-review` and `label-review`
-  pages (`/api/answers`, `/api/submit`) so agents can fetch answers directly (`review answers NAME --latest`
-  or `GET https://NAME.$REVIEW_DOMAIN/api/answers/<page>`). A crashed app server gives a 502 with an
-  explanation, on its own hostname only.
-- **No devbox IPs.** The hub joins the devbox's Docker network and dials `devbox:<port>` by name,
-  so recreating the devbox no longer breaks anything.
-- No auth, by design: Traefik's `lan-only` allowlist (LAN + WireGuard) is the boundary.
+All live in `templates/`; each has a README with its data format and design rules.
 
-## Deploying (once)
+- `doc-review`: a document on paper in the centre, questions and decisions in the margins.
+- `label-review`: many short items, one card at a time, keyboard labelling.
+- `report`: a technical report or study with numbered sections and figures (also from Markdown).
+- `model-review-a`: a 3D model or simulated system; settings left, results right, report on its own page.
+- `image-review`: review a set of images with comments.
+- `compare`: choose between 2 to 4 alternatives.
+- `dashboard`: a read-mostly status page with side comments.
+- `diff-review`: review what changed between two versions of a text.
+- `devlog` plus `northstar`: a project dev log, and the one goal metric it steers by.
 
-0. `cp .env.example .env` and fill it in (on the NFS working copy, `/work/reviewserver`).
-1. **Hub**: Portainer → Stacks → Add stack `review-hub` → **Repository**: this repo, reference
-   `refs/heads/main`, compose path `compose.yaml`. For a private repo, enable authentication with a
-   fine-grained PAT that has **Contents: Read-only** on this repo. Under environment variables, enter
-   the values from `.env` (`REVIEW_DOMAIN`, `HUB_PORT`, `DEVBOX_NETWORK`, `NFS_ADDR`, `NFS_EXPORT`).
-   Portainer takes only `compose.yaml` from git; the hub reads `hub/` from `/work/reviewserver` over NFS.
-   Find the network with `docker inspect devbox -f '{{json .NetworkSettings.Networks}}'`.
-   Smoke test on the Docker host: `curl -H 'Host: mkb.review.x' http://127.0.0.1:$HUB_PORT/ | head`.
-2. **Traefik**: `bin/render-traefik` writes `traefik/50-review.yml` (gitignored) from the template and
-   `.env`; copy it into Traefik's dynamic config directory. The router asks the DNS-01 resolver for
-   a `*.$REVIEW_DOMAIN` wildcard cert (about a minute; watch `docker logs traefik`). The route uses
-   Traefik's own `LAN_DOMAIN` env, so `REVIEW_DOMAIN` must be `review.$LAN_DOMAIN`.
-3. Open `https://$REVIEW_DOMAIN/`.
+Design rules in brief: one font (Inter) for UI and text, serif only for captions and subtitles; the
+same top line, chrome colours and theme toggle across templates; don't invent new layouts. Every
+interactive template follows the answers contract below.
 
-Config changes (`hub/Caddyfile`, `hub/run.sh`) are read from NFS: edit, then restart the stack.
-`hub/docs.html` and the registry need no restart.
+## The answers contract
 
-## Files
+A static page keeps answers in `localStorage` and, when served by the hub, syncs them to the answers
+backend:
 
-| Path | What |
-|---|---|
-| `bin/review` | the CLI projects use |
-| `sites/<name>` | symlink → served folder (static) |
-| `apps/<name>` | one line `host:port` (proxied) |
-| `meta/<name>` | optional key=value metadata (`kind`, `status`, `done_at`) |
-| `hub/docs.html` | the /docs guide page |
-| `hub/Caddyfile`, `hub/run.sh`, `hub/answers.py` | hub config, reloader + index generator, and shared answers backend for static reviews |
-| `compose.yaml` | Portainer stack (values from env) |
-| `.env.example` | every site-specific value; copy to `.env` |
-| `bin/render-traefik` | fills the Traefik template from `.env` |
-| `traefik/50-review.yml.template` | the single Traefik route + cert |
+- `GET /api/answers/<page>`: `204` if none yet, or `200` with the stored JSON.
+- `POST /api/submit/<page>`: saves the answers (validated, written atomically).
+- `GET /api/answers`: list the pages with stored answers for this site.
+- On the hub's own host: `GET /api/answers`, `/api/answers/<site>`, `/api/answers/<site>/<page>`.
+
+The stored object is the page's export envelope, for example:
+
+```json
+{"schema": "doc-review-answers/1", "doc_id": "my-doc-v1", "page_id": "my-doc-v1", "exported_at": "...",
+ "answers": {"a1": {"title": "...", "kind": "question", "status": "decided", "choice": "Yes", "note": "...", "at": "..."}}}
+```
+
+If no server answers (a file opened locally, or a host without the backend), the page stays
+local-only and the reviewer can still **Export** the JSON.
+
+**Demo mode.** With `?demo=1` in the URL, or `<meta name="review:mode" content="demo">` in the page,
+the page makes no `/api` request: answers stay in the browser. Pages also fall back to this when no
+answers server responds. The "Agent CLI preview" drawer (Review menu) shows the JSON that
+`review answers` would return, so a static demo shows the full loop without a backend.
+
+Build the static gallery with `tools/build-public-demo.py` (writes `public-demo/`), then run
+`tools/check-public-demo.sh` before publishing it.
+
+## CLI reference
+
+`bin/review` (link it into your `PATH` if you like):
+
+```
+review link NAME DIR [--kind K]          serve DIR as static files at NAME.$REVIEW_DOMAIN
+review app  NAME PORT [HOST] [--kind K]  forward to a running server (HOST defaults to $DEVBOX_HOST); listen on 0.0.0.0
+review kind NAME review|dashboard|log    set the index section (default: review)
+review done NAME                         mark a review completed (auto-pruned after DONE_TTL_DAYS, default 7)
+review reopen NAME                       move a completed review back to pending
+review rm   NAME                         unregister (only the entry; never touches project files)
+review ls                                everything registered
+review answers [NAME [PAGE|--latest]]    fetch submitted JSON answers
+review url  NAME                         print the URL
+review port                              suggest a free app port (8800-8899)
+review prune [--done]                    remove broken links and expired completed reviews (--done: all completed)
+```
+
+`--force` replaces a name that is already registered. Names are lowercase letters, digits and `-`;
+use `<project>-<branch>` for worktrees. The full guide is served at `/docs` on the hub.
+
+## Using it with coding agents
+
+Paste into a project's `AGENTS.md` or `CLAUDE.md` and adjust the paths:
+
+```markdown
+## Review pages
+- To show me anything for review, write a page from ~/reviewserver/templates/ (read the template's
+  README and keep its design rules) into ./review/, then run:
+  ~/reviewserver/bin/review link my-project ./review
+- Give me the URL it prints. Do not start your own server or proxy for review pages.
+- After I answer, read my answers with: ~/reviewserver/bin/review answers my-project --latest
+- When the review is finished: ~/reviewserver/bin/review done my-project
+```
+
+## Deploying on a home server
+
+For a permanent hub behind Traefik with a wildcard certificate, reading project folders over NFS,
+see [docs/homelab-deploy.md](docs/homelab-deploy.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
