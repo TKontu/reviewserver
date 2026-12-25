@@ -3158,8 +3158,8 @@ function kpis(P,box){var row=el("div","kpis");
     if(k.spark&&k.spark.length>1){var W=160,H=30,mn=Math.min.apply(0,k.spark),mx=Math.max.apply(0,k.spark),r=mx-mn||1;
       var s=sv("svg",{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none",role:"img","aria-label":k.label+" trend: "+k.spark.map(function(x){return num(x,k.dp);}).join(", ")});
       var pts=k.spark.map(function(y,i){return [i/(k.spark.length-1)*(W-4)+2,H-3-(y-mn)/r*(H-6)];});
-      s.append(sv("polyline",{points:pts.map(function(p){return p.join(",");}).join(" "),fill:"none",stroke:"var(--ink-3)","stroke-width":"1.5","vector-effect":"non-scaling-stroke","stroke-linejoin":"round"}));
-      var lp=pts[pts.length-1];s.append(sv("circle",{cx:lp[0],cy:lp[1],r:2.5,fill:"var(--s1)"}));
+      s.append(sv("polyline",{points:pts.map(function(p){return p.join(",");}).join(" "),fill:"none",style:"stroke:var(--ink-3)","stroke-width":"1.5","vector-effect":"non-scaling-stroke","stroke-linejoin":"round"}));
+      var lp=pts[pts.length-1];s.append(sv("circle",{cx:lp[0],cy:lp[1],r:2.5,style:"fill:var(--s1)"}));
       c.append(s);}
     if(k.status)c.append(chip(k.status,k.status_label));
     row.append(c);});
@@ -3203,7 +3203,7 @@ function timeChart(P,box){
     data.forEach(function(d,k){var x=X(d[0])+1,y=Y(d[1]),h=H-m.b-y,r=Math.min(3,bw/2,h);
       var p=sv("path",{"class":"bar",d:"M"+x+" "+(H-m.b)+"V"+(y+r)+"q0 -"+r+" "+r+" -"+r+"H"+(x+bw-r)+"q"+r+" 0 "+r+" "+r+"V"+(H-m.b)+"Z"});p.dataset.k=k;svg.append(p);});}
   else vis.forEach(function(s){if(!s.pts.length)return;
-    svg.append(sv("path",{"class":"ln",stroke:seriesColor(s.i),d:s.pts.map(function(p,k){return (k?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);}).join("")}));
+    svg.append(sv("path",{"class":"ln",style:"stroke:"+seriesColor(s.i),d:s.pts.map(function(p,k){return (k?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);}).join("")}));
     if(vis.length>1&&!phone()){var lp=s.pts[s.pts.length-1],lt=sv("text",{x:W-m.r+6,y:Y(lp[1])+4,"class":"el"});lt.textContent=s.label;svg.append(lt);}});
   /* end labels must not collide */
   var els=[].slice.call(svg.querySelectorAll("text.el")).sort(function(a,b){return a.getAttribute("y")-b.getAttribute("y");});
@@ -3228,7 +3228,7 @@ function timeChart(P,box){
     tip.replaceChildren(el("div","th",bar?(bin<864e5?fdt(t)+"–"+ftime(t+bin):bin===864e5?fdate(t):"Week of "+fdate(t))+" UTC":fdt(t)+" UTC"));
     var vals={};
     vis.forEach(function(s){var p=bar?data[k]:valAt(s,t);if(!p)return;vals[s.key]=p[1];
-      if(!bar)layer.append(sv("circle",{cx:X(p[0]),cy:Y(p[1]),r:4,fill:seriesColor(s.i),"class":"hp"}));
+      if(!bar)layer.append(sv("circle",{cx:X(p[0]),cy:Y(p[1]),r:4,style:"fill:"+seriesColor(s.i),"class":"hp"}));
       var r=el("div","tr");r.style.setProperty("--c",seriesColor(s.i));r.append(el("span","sw"),el("span","",s.label),el("span","v",num(p[1])+" "+(P.unit||"")));tip.append(r);});
     if(pinned){tip.classList.add("pinned");var ta=el("div","ta"),key="point:"+P.id+":"+new Date(t).toISOString().replace(".000","");
       var cb=el("button","btn",state.answers[key]?"Open comment":"Comment");cb.type="button";

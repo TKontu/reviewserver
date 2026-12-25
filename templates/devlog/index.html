@@ -565,8 +565,8 @@ function spark(o){
   svg.setAttribute("role","img");svg.setAttribute("aria-label","Trend of "+h.length+" measurements"+(num(t)?", target dashed":""));
   function add(tag,at){var e=document.createElementNS(ns,tag);for(var k in at)e.setAttribute(k,at[k]);svg.append(e);return e;}
   if(num(t))add("line",{x1:P,x2:W-P,y1:y(t),y2:y(t),stroke:"currentColor","stroke-width":1,"stroke-dasharray":"3 3",opacity:.7});
-  add("polyline",{points:h.map(function(v,i){return x(i)+","+y(v);}).join(" "),fill:"none",stroke:"var(--ink)","stroke-width":1.5,"stroke-linejoin":"round","stroke-linecap":"round"});
-  add("circle",{cx:x(h.length-1),cy:y(h[h.length-1]),r:2.6,fill:"var(--ink)"});
+  add("polyline",{points:h.map(function(v,i){return x(i)+","+y(v);}).join(" "),fill:"none",style:"stroke:var(--ink)","stroke-width":1.5,"stroke-linejoin":"round","stroke-linecap":"round"});
+  add("circle",{cx:x(h.length-1),cy:y(h[h.length-1]),r:2.6,style:"fill:var(--ink)"});
   return svg;}
 
 function renderNS(D,root){
