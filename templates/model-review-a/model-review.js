@@ -73,14 +73,23 @@ export function createReview(cfg) {
   const P = { left: q(".mr-left"), right: q(".mr-right") };
 
   // ---------- three.js ----------
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  // Without WebGL (disabled by the browser or a privacy setting, or no GPU) the 3D view shows a notice
+  // and a stand-in renderer draws nothing, so settings, results and the report keep working.
+  let renderer, noGL = false;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" }); }
+  catch (e) {
+    noGL = true; console.warn("model-review: no WebGL, 3D view disabled:", e?.message || e);
+    const el = document.createElement("div"); el.className = "mr-nogl"; el.setAttribute("role", "note");
+    el.innerHTML = `<strong>3D view unavailable</strong><span>This browser did not allow WebGL for this page. Allow WebGL for this site (look for a permission icon in the address bar, or check that WebGL is not disabled in the browser settings), then reload. Settings, results and the report still work.</span>`;
+    renderer = { domElement: el, setPixelRatio() {}, setSize() {}, render() {}, dispose() {}, setClearColor() {} };
+  }
   const coarse = matchMedia("(pointer: coarse)").matches;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cfg.maxPixelRatio || (coarse ? 1.5 : 2)));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = cfg.exposure ?? 0.95;
   renderer.localClippingEnabled = true;
   q(".mr-canvas").appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  if (!noGL) scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x50555a, 1.1));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-2, 3, 4); scene.add(sun);
   const camera = new THREE.PerspectiveCamera(cfg.fov || 30, 1, cfg.near || 0.1, cfg.far || 1e5);
@@ -349,7 +358,7 @@ export function createReview(cfg) {
   function loadGLTF(url) { progress(0); return new Promise((ok, no) => new GLTFLoader().load(url, g => ok(g),
     x => progress(x.total ? x.loaded / x.total : -1, x.total ? undefined : `Loading model… ${(x.loaded / 1e3).toFixed(0)} kB`), e => { fail("Could not load the model: " + (e.message || url)); no(e); })); }
 
-  const ctx = { THREE, scene, camera, controls, renderer, root, stage, ui, requestRender, loop, setView, fit, setTheme: (t) => setTheme(t, true),
+  const ctx = { THREE, scene, camera, controls, renderer, noGL, root, stage, ui, requestRender, loop, setView, fit, setTheme: (t) => setTheme(t, true),
     get theme() { return theme; }, openPanel: (side, on = true) => setPanel(side, on), get panels() { return { ...open }; },
     settingsEl: P.left.querySelector(".mr-pbody"), resultsEl: P.right.querySelector(".mr-pbody"),
     setLegend, lightbox, select, refreshSelection, get selected() { return selected; }, progress, fail, loadGLTF, toggleSection,

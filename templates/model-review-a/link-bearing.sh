@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds the gitignored bearing/ example: symlinks to the private bearing review
-# (/work/spherical_bearing/review) with style-a/ pointing at THIS template's CSS and JS.
+# ($BEARING_REVIEW, or the first argument) with style-a/ pointing at THIS template's CSS and JS.
 # Without the bearing project the folder is not made and index.html shows the flange fallback.
 set -e
-SRC=${1:-/work/spherical_bearing/review}
+SRC=${1:-${BEARING_REVIEW:?usage: link-bearing.sh DIR  (or set BEARING_REVIEW)}}
 cd "$(dirname "$0")"
 [ -f "$SRC/index.html" ] || { echo "no bearing review at $SRC; skipped"; exit 0; }
 rm -rf bearing && mkdir -p bearing/style-a

@@ -179,3 +179,7 @@ subprocess.run(["python3", "mkimagereview.py", "review.json", "review/pcb-rev3/i
 - Compare assumes both images share framing; there is no alignment step.
 - Reviewer pins are points only (no reviewer-drawn regions) and have no options, just a comment.
 - Example figures in `figs/` are invented.
+
+## Demo mode and the Agent CLI preview
+
+The page needs no server. With `?demo=1` in the URL, a `<meta name="review:mode" content="demo">` tag, or a failed `/api/answers` probe (404, network error, non-JSON reply), it runs in demo mode: answers stay in localStorage and the Review menu says so. With the meta tag it makes no `/api` request at all. "Agent CLI preview" (Review menu; also a small link in the top line in demo mode) shows `review answers <site> --latest` and the exact JSON the page submits, updated live. The code is shared with the other templates: edit `templates/_shared/review-demo.js` and run `tools/sync-review-demo.py`, which inlines it between the `review-demo:begin`/`end` markers.

@@ -11,3 +11,6 @@ meta/*
 *.local.md
 # Proposal previews with real project data (not for the public repo)
 proposals/
+archive/
+public-demo/
+tools/public-demo.private-terms

@@ -18,25 +18,25 @@ td,th{padding:.3rem .8rem .3rem 0;text-align:left;vertical-align:top} th{color:#
 <p><b>Don't create a proxy, port mapping, socat stack or Traefik route for a new project.</b> Register it below instead.</p>
 
 <h2>1. Pick a name</h2>
-<p>Use lowercase letters, digits and <code>-</code>, at most 40 characters: <code>mkb</code>, <code>iknos</code>,
-<code>mkb-pr12</code> (for a branch or worktree). Check <a href="/sites.json">sites.json</a> first, or run <code>review ls</code>.
+<p>Use lowercase letters, digits and <code>-</code>, at most 40 characters: <code>my-project</code>, <code>docs-site</code>,
+<code>my-project-pr12</code> (for a branch or worktree). Check <a href="/sites.json">sites.json</a> first, or run <code>review ls</code>.
 The CLI won't let you take a name that's already registered.</p>
 
 <h2>2a. Static files (HTML, three.js viewers, built sites)</h2>
-<pre><code>/work/reviewserver/bin/review link mkb /work/media_keyboard/review
-# → https://mkb.__DOMAIN__/
+<pre><code>review link my-project ~/code/my-project/review
+# → https://my-project.__DOMAIN__/
 # Optional section: --kind review (default), dashboard, or log</code></pre>
 <ul>
-<li>The folder must be under <code>/work</code>. It's served live: rebuild, then reload the page.</li>
+<li>The folder must be inside the tree the hub serves. It's served live: rebuild, then reload the page.</li>
 <li>The site sits at the root of its hostname, so build with base <code>/</code>. Absolute paths like <code>/assets/…</code> work.</li>
 <li>Files are compressed when sent and sent with <code>Cache-Control: no-cache</code>, so you don't need <code>.gz</code> copies.</li>
 <li>Without an <code>index.html</code> you get a file listing. Dotfiles return 404.</li>
 </ul>
 
 <h2>2b. A running server (dev server, page with an API)</h2>
-<pre><code>PORT=$(/work/reviewserver/bin/review port)        # a free port, 8800–8899
+<pre><code>PORT=$(review port)        # a free port, 8800–8899
 my-server --host 0.0.0.0 --port $PORT              # on the devbox
-/work/reviewserver/bin/review app myproj $PORT     # add --kind dashboard or --kind log if not a review
+review app myproj $PORT     # add --kind dashboard or --kind log if not a review
 # → https://myproj.__DOMAIN__/  (requests are forwarded to devbox:$PORT)</code></pre>
 <ul>
 <li>Listen on <code>0.0.0.0</code>, not <code>127.0.0.1</code>.</li>
@@ -52,10 +52,10 @@ my-server --host 0.0.0.0 --port $PORT              # on the devbox
 <p>Use these formats for review pages. Don't invent new layouts. Copy the template, fill in your data and follow its README's design rules.</p>
 <table>
 <tr><th>Review of</th><th>Template</th><th>Example</th></tr>
-<tr><td>A document or text (paper in the centre, metadata bubbles left, questions and decisions right)</td><td><code>/work/reviewserver/templates/doc-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/doc-review/">doc-review</a></td></tr>
-<tr><td>A 3D model or simulated system (settings panel left, results panel right, report on its own page)</td><td><code>/work/reviewserver/templates/model-review-a/</code><br><code>createReview(config)</code></td><td><a href="https://review-templates.__DOMAIN__/model-review-a/">model-review-a</a></td></tr>
-<tr><td>A study, analysis or technical report (numbered sections, figures, tables; also the report page behind a 3D viewer)</td><td><code>/work/reviewserver/templates/report/</code><br>semantic HTML + <code>report.js</code>, or <code>mkreport.py</code> from Markdown</td><td><a href="https://review-templates.__DOMAIN__/report/">report</a></td></tr>
-<tr><td>Many short items to label or decide (one card at a time, tap or number keys, export)</td><td><code>/work/reviewserver/templates/label-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/label-review/">label-review</a></td></tr>
+<tr><td>A document or text (paper in the centre, metadata bubbles left, questions and decisions right)</td><td><code>templates/doc-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/doc-review/">doc-review</a></td></tr>
+<tr><td>A 3D model or simulated system (settings panel left, results panel right, report on its own page)</td><td><code>templates/model-review-a/</code><br><code>createReview(config)</code></td><td><a href="https://review-templates.__DOMAIN__/model-review-a/">model-review-a</a></td></tr>
+<tr><td>A study, analysis or technical report (numbered sections, figures, tables; also the report page behind a 3D viewer)</td><td><code>templates/report/</code><br>semantic HTML + <code>report.js</code>, or <code>mkreport.py</code> from Markdown</td><td><a href="https://review-templates.__DOMAIN__/report/">report</a></td></tr>
+<tr><td>Many short items to label or decide (one card at a time, tap or number keys, export)</td><td><code>templates/label-review/</code><br>fill one JSON object; no build step</td><td><a href="https://review-templates.__DOMAIN__/label-review/">label-review</a></td></tr>
 </table>
 
 <h2>Sections and cleaning up</h2>
@@ -94,6 +94,6 @@ Pending reviews named <code>&lt;project&gt;-&lt;suffix&gt;</code> are grouped un
 <tr><td><a href="/docs">/docs</a></td><td>this page</td></tr>
 <tr><td><code>/_health</code></td><td><code>ok</code> (on any hostname)</td></tr>
 </table>
-<p class="muted">Registration happens through files in <code>/work/reviewserver/{sites,apps,meta}</code>, written by the CLI, so there's no HTTP endpoint for it.
-Details: <code>/work/reviewserver/README.md</code>.</p>
+<p class="muted">Registration happens through files in the hub repo's <code>{sites,apps,meta}</code> folders, written by the CLI, so there's no HTTP endpoint for it.
+Details: the repo's <code>README.md</code>.</p>
 </body></html>
