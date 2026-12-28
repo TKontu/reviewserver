@@ -73,7 +73,8 @@ Config changes (`hub/Caddyfile`, `hub/run.sh`) are read from NFS: edit, then res
 - **Static review needs no dev process.** The hub serves files from NFS itself; the answers backend
   stores feedback.
 - **No devbox IPs.** The hub joins the devbox's Docker network and dials `devbox:<port>` by name.
-- **No auth, by design.** Restrict access with a Traefik IP allowlist (LAN and VPN).
+- **No auth, by design.** Restrict access with a Traefik IP allowlist (LAN and VPN); see
+  [Security](../README.md#security-no-built-in-auth) for allowlist, Tailscale and forward-auth examples.
 
 ## Files
 

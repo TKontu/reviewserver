@@ -131,6 +131,48 @@ Paste into a project's `AGENTS.md` or `CLAUDE.md` and adjust the paths:
 - When the review is finished: ~/reviewserver/bin/review done my-project
 ```
 
+## Security: no built-in auth
+
+The hub has no login. Anyone who can reach it can read every review page and write answers for any
+site, because the site is chosen by the request's host name. Never expose it to the internet as is;
+put it behind one of these.
+
+**Restrict by network (recommended).** Agents and the `review` CLI keep working unchanged.
+Traefik v3 (v2 calls the middleware `ipWhiteList`):
+
+```yaml
+http:
+  middlewares:
+    review-lan-only:
+      ipAllowList:
+        sourceRange: ["192.168.0.0/16", "10.0.0.0/8", "100.64.0.0/10"]  # LAN, VPN, Tailscale
+  routers:
+    review:
+      middlewares: [review-lan-only]
+```
+
+Or Tailscale only, with an ACL that admits your reviewers to the hub's port:
+
+```json
+{"acls": [{"action": "accept", "src": ["group:reviewers"], "dst": ["tag:review-hub:8700"]}]}
+```
+
+**Add a login (forward auth).** Caddy in front of the hub, here with Authelia:
+
+```
+review.example.com, *.review.example.com {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User
+	}
+	reverse_proxy 127.0.0.1:8700
+}
+```
+
+Traefik has the same as a `forwardAuth` middleware. Pages send the login cookie with their answers
+(same origin), but `review answers` uses plain `curl` without credentials: keep the machine your
+agents run on inside a network allowlist, or run the CLI where it reaches the hub directly.
+
 ## Deploying on a home server
 
 For a permanent hub behind Traefik with a wildcard certificate, reading project folders over NFS,
